@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИСП · Электронный журнал</title>
+<style>
+:root{
+  --bg:#060a13; --card:#0c1322; --card2:#111a2e; --line:#1c2a47;
+  --text:#dbe7ff; --muted:#6f83a8;
+  --cyan:#00e5ff; --blue:#3b82f6; --violet:#7c5cff;
+  --green:#00e676; --red:#ff4d6d; --yellow:#ffc400; --sky:#40c4ff;
+  --mono:'JetBrains Mono','Consolas','Courier New',monospace;
+  --sans:'Segoe UI',system-ui,Arial,sans-serif;
+}
+body[data-theme="light"]{
+  --bg:#e9eef7; --card:#ffffff; --card2:#f3f7fd; --line:#d4deee;
+  --text:#17263e; --muted:#5d6d88;
+  --cyan:#0891b2; --blue:#2563eb; --violet:#7c3aed;
+  --green:#059669; --red:#e11d48; --yellow:#b45309; --sky:#0284c7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--text);min-height:100vh;padding:28px;position:relative;background:var(--bg);transition:background .3s,color .3s}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto}
+/* ---------- HEADER ---------- */
+header{display:flex;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:wrap;animation:fadeUp .6s ease both}
+.logo{width:52px;height:52px;border-radius:10px;position:relative;flex:0 0 auto;background:linear-gradient(135deg,#0a1a2f,#0d2a3f);border:1px solid var(--cyan);box-shadow:0 0 18px rgba(0,229,255,.35),inset 0 0 12px rgba(0,229,255,.12);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:15px;font-weight:700;color:var(--cyan);animation:logoPulse 3s ease-in-out infinite}
+body[data-theme="light"] .logo{background:linear-gradient(135deg,#e0f2fe,#dbeafe)}
+@keyframes logoPulse{0%,100%{box-shadow:0 0 18px rgba(0,229,255,.35)}50%{box-shadow:0 0 30px rgba(0,229,255,.6)}}
+.logo::after{content:'';position:absolute;inset:-5px;border:1px solid rgba(0,229,255,.25);border-radius:13px;animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1px;text-shadow:0 0 14px rgba(0,229,255,.35)}
+h1 span{color:var(--cyan)}
+.cursor{display:inline-block;width:9px;height:20px;background:var(--cyan);margin-left:6px;vertical-align:-3px;animation:blink 1s steps(1) infinite;box-shadow:0 0 8px var(--cyan)}
+@keyframes blink{50%{opacity:0}}
+header p{color:var(--muted);font-size:12.5px;font-family:var(--mono)}
+.header-right{margin-left:auto}
+.icon-btn{width:44px;height:44px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--muted);cursor:pointer;font-size:19px;transition:all .25s}
+.icon-btn:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px) rotate(15deg);box-shadow:0 0 12px rgba(0,229,255,.2)}
+/* ---------- TABS ---------- */
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;animation:fadeUp .6s .1s ease both}
+.tab{padding:10px 20px;border-radius:8px;cursor:pointer;font-size:14px;font-family:var(--mono);background:var(--card);border:1px solid var(--line);color:var(--muted);transition:all .25s}
+.tab:hover{border-color:var(--cyan);color:var(--text);transform:translateY(-2px)}
+.tab.active{background:rgba(0,229,255,.1);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.25),inset 0 0 10px rgba(0,229,255,.06);transform:translateY(-2px)}
+/* ---------- CARDS ---------- */
+.card{background:linear-gradient(180deg,rgba(17,26,46,.9),rgba(12,19,34,.9));border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:fadeUp .55s ease both;transition:border-color .25s,transform .25s}
+body[data-theme="light"] .card{background:linear-gradient(180deg,#ffffff,#f6f9fe);box-shadow:0 8px 24px rgba(30,50,90,.12)}
+.card:hover{border-color:#2a3d66}
+body[data-theme="light"] .card:hover{border-color:#b6c8e4}
+.card::before{content:'';position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.55),transparent)}
+.card h2{font-family:var(--mono);font-size:15px;margin-bottom:14px;color:#a8ecff;letter-spacing:.5px}
+body[data-theme="light"] .card h2{color:#0e7490}
+.card h2::before{content:'> ';color:var(--cyan)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.section-in{animation:fadeUp .45s ease both}
+/* ---------- CONTROLS ---------- */
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,button,textarea{font:inherit}
+input,select,textarea{background:#0a1120;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px 12px;outline:none;transition:all .2s;font-size:14px}
+body[data-theme="light"] input,body[data-theme="light"] select,body[data-theme="light"] textarea{background:#f6f9fe}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,229,255,.25)}
+textarea{width:100%;min-height:70px;resize:vertical}
+.btn{border:1px solid transparent;border-radius:8px;padding:10px 16px;cursor:pointer;color:#031018;background:linear-gradient(135deg,var(--cyan),#22b8f0);font-weight:600;font-size:14px;transition:all .2s;font-family:var(--mono);position:relative;overflow:hidden}
+.btn:hover{box-shadow:0 0 18px rgba(0,229,255,.5);filter:brightness(1.1);transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--text)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(0,229,255,.2)}
+.btn.danger{background:transparent;border-color:#5c2330;color:var(--red)}
+.btn.danger:hover{border-color:var(--red);box-shadow:0 0 12px rgba(255,77,109,.3)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:7px}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:ripple .55s ease-out forwards;pointer-events:none}
+@keyframes ripple{to{transform:scale(3);opacity:0}}
+/* ---------- TABLE ---------- */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-family:var(--mono)}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(0,229,255,.05)}
+tr.anim-row{animation:rowIn .4s ease both}
+@keyframes rowIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+.badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:600;font-family:var(--mono);transition:transform .15s}
+.badge:hover{transform:scale(1.08)}
+.b-green{background:rgba(0,230,118,.13);color:var(--green)}
+.b-red{background:rgba(255,77,109,.13);color:var(--red)}
+.b-yellow{background:rgba(255,196,0,.13);color:var(--yellow)}
+.b-blue{background:rgba(64,196,255,.13);color:var(--sky)}
+.b-violet{background:rgba(124,92,255,.15);color:var(--violet)}
+.link-name{color:var(--text);cursor:pointer;border-bottom:1px dashed var(--muted);transition:.15s}
+.link-name:hover{color:var(--cyan);border-color:var(--cyan)}
+.star{color:var(--yellow);text-shadow:0 0 8px rgba(255,196,0,.6)}
+/* ---------- STATUS & GRADE BUTTONS ---------- */
+.status-btns{display:flex;gap:5px;flex-wrap:wrap}
+.st{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#0a1120;color:var(--muted);cursor:pointer;font-size:13px;font-weight:700;font-family:var(--mono);transition:all .15s}
+body[data-theme="light"] .st{background:#f6f9fe}
+.st:hover{border-color:#3a4f7d;color:var(--text);transform:translateY(-2px)}
+.st:active{transform:scale(.9)}
+.st.on-p{background:rgba(0,230,118,.15);border-color:var(--green);color:var(--green);box-shadow:0 0 12px rgba(0,230,118,.4)}
+.st.on-a{background:rgba(255,77,109,.15);border-color:var(--red);color:var(--red);box-shadow:0 0 12px rgba(255,77,109,.4)}
+.st.on-l{background:rgba(255,196,0,.15);border-color:var(--yellow);color:var(--yellow);box-shadow:0 0 12px rgba(255,196,0,.4)}
+.st.on-e{background:rgba(64,196,255,.15);border-color:var(--sky);color:var(--sky);box-shadow:0 0 12px rgba(64,196,255,.4)}
+/* ---------- STATS / DASHBOARD ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:linear-gradient(180deg,var(--card2),#0d1628);border:1px solid var(--line);border-radius:12px;padding:16px;position:relative;transition:transform .2s,border-color .2s;animation:fadeUp .5s ease both}
+body[data-theme="light"] .stat{background:linear-gradient(180deg,#ffffff,#f2f7fd)}
+.stat:hover{transform:translateY(-4px);border-color:#2f457d}
+.stat::after{content:'';position:absolute;top:0;left:14px;width:34px;height:2px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.stat .num{font-size:26px;font-weight:700;font-family:var(--mono)}
+.stat .lbl{color:var(--muted);font-size:11.5px;margin-top:4px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.5px}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.list-item{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:8px;transition:.15s;border:1px solid transparent}
+.list-item:hover{background:rgba(0,229,255,.05);border-color:var(--line)}
+.list-item .nm{cursor:pointer}
+.list-item .nm:hover{color:var(--cyan)}
+#chart{width:100%;height:230px;display:block}
+/* ---------- MODAL ---------- */
+.modal-overlay{position:fixed;inset:0;background:rgba(3,8,20,.72);backdrop-filter:blur(5px);z-index:50;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;padding:20px}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;max-width:660px;width:100%;max-height:86vh;overflow-y:auto;padding:24px;transform:scale(.9) translateY(18px);transition:transform .3s cubic-bezier(.34,1.4,.64,1);position:relative}
+.modal-overlay.open .modal{transform:scale(1) translateY(0)}
+.modal h3{font-family:var(--mono);font-size:18px;color:#a8ecff;margin-bottom:4px;padding-right:36px}
+body[data-theme="light"] .modal h3{color:#0e7490}
+.modal .sub{color:var(--muted);font-size:13px;font-family:var(--mono);margin-bottom:16px}
+.modal-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--muted);cursor:pointer;font-size:15px;transition:.2s}
+.modal-close:hover{border-color:var(--red);color:var(--red);transform:rotate(90deg)}
+.modal h4{font-family:var(--mono);font-size:13px;color:var(--cyan);margin:18px 0 8px;text-transform:uppercase;letter-spacing:1px}
+/* ---------- MISC ---------- */
+.hidden{display:none}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.empty{color:var(--muted);text-align:center;padding:30px 0;font-family:var(--mono)}
+.progress{height:7px;background:#081020;border:1px solid var(--line);border-radius:5px;overflow:hidden;margin-top:8px}
+body[data-theme="light"] .progress{background:#e4ecf7}
+.progress>div{height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--cyan),var(--green));box-shadow:0 0 8px rgba(0,229,255,.5);transition:width .9s cubic-bezier(.22,1,.36,1)}
+.toast{position:fixed;bottom:24px;right:24px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#031018;padding:12px 20px;border-radius:10px;font-family:var(--mono);font-weight:600;box-shadow:0 0 22px rgba(0,229,255,.45);opacity:0;transform:translateY(24px) scale(.95);transition:all .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;z-index:100;display:flex;gap:14px;align-items:center;max-width:90vw}
+.toast.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.toast button{background:#031018;color:var(--cyan);border:none;border-radius:7px;padding:5px 12px;cursor:pointer;font-family:var(--mono);font-weight:700;transition:.2s}
+.toast button:hover{transform:scale(1.06)}
+@media(max-width:640px){body{padding:12px}th:nth-child(3),td:nth-child(3){display:none}h1{font-size:17px}}
+/* ============== НОВЫЕ ФУНКЦИИ (v4) ============== */
+.header-btns{display:flex;gap:8px;align-items:center}
+.header-btns .icon-btn{position:relative}
+.notif-badge{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:700;font-family:var(--mono);min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);box-shadow:0 0 8px rgba(255,77,109,.6);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.notif-wrap{position:relative}
+.notif-backdrop{position:fixed;inset:0;z-index:95;opacity:0;pointer-events:none;transition:opacity .25s;background:rgba(3,8,20,.65);backdrop-filter:blur(4px)}
+.notif-backdrop.open{opacity:1;pointer-events:auto}
+.notif-panel{position:fixed;top:0;right:0;height:100vh;width:min(440px,100vw);background:linear-gradient(180deg,#0a1426,#060a13);border-left:2px solid var(--cyan);box-shadow:-20px 0 60px rgba(0,0,0,.8),0 0 60px rgba(0,229,255,.2);z-index:96;display:flex;flex-direction:column;transform:translateX(110%);transition:transform .35s cubic-bezier(.4,0,.2,1);visibility:hidden}
+.notif-panel.open{transform:translateX(0);visibility:visible}
+.notif-panel .nh{padding:18px 20px;border-bottom:1px solid var(--cyan);display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(0,229,255,.08),transparent);flex:0 0 auto}
+.notif-panel .nh b{font-family:var(--mono);color:#a8ecff;font-size:17px;letter-spacing:.5px}
+.notif-panel .nh .nh-actions{display:flex;gap:6px;align-items:center}
+.notif-panel .nh-actions .mini-btn{background:transparent;border:1px solid var(--line);color:var(--muted);font-family:var(--mono);font-size:12px;padding:6px 12px;border-radius:6px;cursor:pointer;transition:.15s}
+.notif-panel .nh-actions .mini-btn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,.06)}
+.notif-panel .nh-actions .close-btn{width:32px;height:32px;padding:0;line-height:1;font-size:16px}
+.notif-panel .nlist{overflow-y:auto;flex:1 1 auto;padding:4px 0}
+.notif-panel .ni{padding:14px 20px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s;position:relative;display:flex;gap:12px;align-items:flex-start}
+.notif-panel .ni:hover{background:rgba(0,229,255,.06)}
+.notif-panel .ni.unread{background:rgba(0,229,255,.04);border-left:3px solid var(--cyan);padding-left:17px}
+.notif-panel .ni .nbody{flex:1;min-width:0}
+.notif-panel .ni .nt{font-size:14px;margin-bottom:3px;line-height:1.35;color:var(--text);font-weight:500}
+.notif-panel .ni .nd{color:var(--muted);font-size:12px;font-family:var(--mono);line-height:1.4}
+.notif-panel .ni .nb{display:inline-block;width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 auto;box-shadow:0 0 8px currentColor}
+.notif-panel .ni .ndismiss{position:absolute;top:12px;right:14px;width:24px;height:24px;border-radius:6px;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0;opacity:0;transition:.15s}
+.notif-panel .ni:hover .ndismiss{opacity:1}
+.notif-panel .ni .ndismiss:hover{color:var(--red);background:rgba(255,77,109,.1)}
+.notif-panel .nempty{padding:60px 20px;text-align:center;color:var(--muted);font-family:var(--mono);font-size:14px}
+.notif-panel .nempty .ne-icon{font-size:48px;margin-bottom:14px;opacity:.5}
+.notif-panel .nfooter{padding:10px 16px;border-top:1px solid var(--line);background:rgba(0,0,0,.3);flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);font-family:var(--mono)}
+/* ============== ПРОИЗВОДСТВЕННАЯ ПРАКТИКА ============== */
+.prac-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.view-toggle{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.view-toggle button{background:transparent;border:none;color:var(--muted);font-family:var(--mono);font-size:13px;padding:7px 14px;border-radius:6px;cursor:pointer;transition:.15s}
+.view-toggle button:hover{color:var(--text)}
+.view-toggle button.active{background:rgba(0,229,255,.12);color:var(--cyan);box-shadow:0 0 10px rgba(0,229,255,.18)}
+.prac-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.prac-table th,.prac-table td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.prac-table th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-family:var(--mono)}
+.prac-table tbody tr{transition:background .15s}
+.prac-table tbody tr:hover{background:rgba(0,229,255,.05)}
+.prac-table .pstudent{color:var(--text);cursor:pointer;border-bottom:1px dashed var(--muted)}
+.prac-table .pstudent:hover{color:var(--cyan);border-color:var(--cyan)}
+.company-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.company-card{background:linear-gradient(180deg,var(--card2),#0d1628);border:1px solid var(--line);border-radius:12px;padding:16px;transition:.2s;animation:fadeUp .5s ease both;position:relative}
+.company-card:hover{border-color:var(--cyan);transform:translateY(-3px);box-shadow:0 0 18px rgba(0,229,255,.15)}
+.company-card .cc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.company-card .cc-name{font-family:var(--mono);font-size:14px;color:#a8ecff;line-height:1.3}
+.company-card .cc-spec{color:var(--cyan);font-size:11px;font-family:var(--mono);margin-top:4px}
+.company-card .cc-meta{color:var(--muted);font-size:12px;line-height:1.5;margin-top:8px}
+.company-card .cc-meta div{margin-top:3px}
+.company-card .cc-footer{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.company-card .cc-pos{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.company-card .cc-pos b{color:var(--cyan)}
+.company-card .cc-actions{display:flex;gap:5px}
+.company-card .cc-students{margin-top:8px;font-size:12px;color:var(--muted)}
+.company-card .cc-students .badge{margin:2px 2px 0 0}
+.status-pill{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;font-family:var(--mono);text-transform:uppercase;letter-spacing:.5px}
+.s-not_assigned{background:rgba(111,131,168,.15);color:var(--muted)}
+.s-assigned{background:rgba(64,196,255,.13);color:var(--sky)}
+.s-in_progress{background:rgba(255,196,0,.13);color:var(--yellow)}
+.s-completed{background:rgba(0,230,118,.13);color:var(--green)}
+.s-report_submitted{background:rgba(124,92,255,.15);color:var(--violet)}
+.diary-entry{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;animation:fadeUp .35s ease both;position:relative}
+.diary-entry .de-date{font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:4px}
+.diary-entry .de-text{font-size:13px;line-height:1.5;color:var(--text);white-space:pre-wrap}
+.diary-entry .de-del{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:5px;background:transparent;border:1px solid var(--line);color:var(--muted);cursor:pointer;font-size:12px;padding:0;opacity:0;transition:.15s}
+.diary-entry:hover .de-del{opacity:1}
+.diary-entry .de-del:hover{border-color:var(--red);color:var(--red)}
+.mini-btn{background:transparent;border:1px solid var(--line);color:var(--text);font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:6px;cursor:pointer;transition:.15s}
+.mini-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.mini-btn.danger:hover{border-color:var(--red);color:var(--red)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.form-grid .full{grid-column:1/-1}
+.form-grid label{display:block;font-size:11px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.form-grid input,.form-grid select,.form-grid textarea{width:100%}
+.timeline{position:relative;padding-left:20px}
+.timeline::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--cyan),transparent)}
+.timeline-item{position:relative;padding-bottom:14px}
+.timeline-item::before{content:'';position:absolute;left:-19px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.timeline-item .ti-time{font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:2px}
+.timeline-item .ti-text{font-size:13px;line-height:1.4}
+/* прогресс практики */
+.progress-bar{height:8px;background:#081020;border:1px solid var(--line);border-radius:5px;overflow:hidden;position:relative;margin-top:6px}
+body[data-theme="light"] .progress-bar{background:#e4ecf7}
+.progress-bar>div{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--cyan),var(--green));box-shadow:0 0 8px rgba(0,229,255,.5);transition:width .8s cubic-bezier(.22,1,.36,1)}
+.progress-info{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px}
+/* документы практики */
+.docs-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.doc-item{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--card2);border:1px solid var(--line);border-radius:8px;transition:.15s;animation:fadeUp .3s ease both}
+.doc-item:hover{border-color:var(--cyan);background:rgba(0,229,255,.04)}
+.doc-item .doc-icon{font-size:18px;flex:0 0 auto}
+.doc-item .doc-info{flex:1;min-width:0}
+.doc-item .doc-name{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-item .doc-meta{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px}
+.doc-item .doc-status{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter:.5px}
+.ds-required{background:rgba(255,196,0,.13);color:var(--yellow)}
+.ds-submitted{background:rgba(0,230,118,.13);color:var(--green)}
+.ds-missing{background:rgba(255,77,109,.13);color:var(--red)}
+.ds-optional{background:rgba(111,131,168,.15);color:var(--muted)}
+/* отзыв компании */
+.feedback-card{background:linear-gradient(135deg,rgba(124,92,255,.06),rgba(0,229,255,.03));border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:10px;animation:fadeUp .4s ease both}
+.feedback-card .fc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.feedback-card .fc-title{font-family:var(--mono);font-size:12px;color:var(--cyan);text-transform:uppercase;letter-spacing:1px}
+.feedback-card .fc-rating{font-size:18px;color:var(--yellow)}
+.feedback-card .fc-text{font-size:13px;line-height:1.5;color:var(--text);font-style:italic}
+.feedback-card .fc-author{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:8px;text-align:right}
+/* табы внутри карточки студента */
+.inner-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 10px;flex-wrap:wrap}
+.inner-tab{padding:7px 14px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:var(--mono);font-size:12px;cursor:pointer;transition:.15s}
+.inner-tab:hover{color:var(--text)}
+.inner-tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+/* дедлайны практики */
+.deadline-card{padding:10px 12px;background:var(--card2);border:1px solid var(--line);border-radius:8px;margin-bottom:6px;animation:fadeUp .3s ease both;display:flex;align-items:center;gap:10px}
+.deadline-card.urgent{border-color:var(--red);background:rgba(255,77,109,.06)}
+.deadline-card.soon{border-color:var(--yellow);background:rgba(255,196,0,.05)}
+.deadline-card .dl-date{font-family:var(--mono);font-size:11px;color:var(--cyan);min-width:80px}
+.deadline-card.urgent .dl-date{color:var(--red)}
+.deadline-card.soon .dl-date{color:var(--yellow)}
+.deadline-card .dl-title{font-size:13px;flex:1}
+.deadline-card .dl-days{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:4px;background:var(--line);color:var(--text)}
+.deadline-card.urgent .dl-days{background:var(--red);color:#fff}
+.deadline-card.soon .dl-days{background:var(--yellow);color:#031018}
+@media(max-width:640px){.notif-panel{width:100vw}.form-grid{grid-template-columns:1fr}.company-grid{grid-template-columns:1fr}}
+.wheel{position:relative;width:280px;height:280px;margin:18px auto}
+.wheel svg{width:100%;height:100%;filter:drop-shadow(0 0 14px rgba(0,229,255,.4))}
+.wheel .pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:30px;color:var(--cyan);text-shadow:0 0 12px var(--cyan);z-index:2;line-height:1}
+.wheel-result{margin-top:14px;text-align:center;font-family:var(--mono);font-size:14px;color:#a8ecff;min-height:30px;line-height:1.4}
+.wheel-result b{font-size:18px;color:var(--cyan);text-shadow:0 0 14px rgba(0,229,255,.5);display:block;margin-top:4px}
+.cmd-overlay{position:fixed;inset:0;background:rgba(3,8,20,.72);backdrop-filter:blur(6px);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding-top:120px;opacity:0;pointer-events:none;transition:opacity .2s}
+.cmd-overlay.open{opacity:1;pointer-events:auto}
+.cmd-box{width:90%;max-width:560px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.6);overflow:hidden;transform:translateY(-10px);transition:transform .25s cubic-bezier(.34,1.4,.64,1)}
+.cmd-overlay.open .cmd-box{transform:translateY(0)}
+.cmd-input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);color:var(--text);padding:16px 18px;font-size:15px;font-family:var(--mono);outline:none}
+.cmd-input::placeholder{color:var(--muted)}
+.cmd-list{max-height:340px;overflow-y:auto}
+.cmd-item{padding:11px 18px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:background .12s;border-left:2px solid transparent}
+.cmd-item:hover,.cmd-item.active{background:rgba(0,229,255,.08);border-left-color:var(--cyan)}
+.cmd-item .ci-icon{font-size:18px;width:24px;text-align:center}
+.cmd-item .ci-title{font-size:14px}
+.cmd-item .ci-hint{margin-left:auto;color:var(--muted);font-size:11px;font-family:var(--mono);display:flex;gap:3px}
+.kbd{display:inline-block;background:#0a1120;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 7px;font-family:var(--mono);font-size:12px;color:#a8ecff;margin:0 1px}
+body[data-theme="light"] .kbd{background:#f6f9fe;color:#0e7490}
+.shortcut-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.shortcut-row:last-child{border-bottom:none}
+.shortcut-row>span:first-child{color:var(--text);font-size:13px}
+.bulk-textarea{width:100%;min-height:160px;font-family:var(--mono);font-size:13px;line-height:1.5}
+.bulk-preview{margin-top:10px;font-size:13px;color:var(--cyan);font-family:var(--mono);min-height:18px}
+.sched-grid{display:grid;grid-template-columns:80px repeat(6,1fr);gap:5px;font-size:13px}
+.sched-cell{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:64px;position:relative;transition:all .2s}
+.sched-cell.head{background:transparent;border:none;text-align:center;color:var(--muted);font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:1px;padding:4px;min-height:auto}
+.sched-cell.time{background:transparent;border:none;color:var(--muted);font-family:var(--mono);font-size:12px;text-align:right;padding-right:8px;display:flex;align-items:center;justify-content:flex-end;min-height:auto}
+.sched-lesson{background:linear-gradient(135deg,rgba(0,229,255,.15),rgba(59,130,246,.1));border:1px solid var(--cyan);border-radius:6px;padding:5px 7px;cursor:pointer;transition:.15s;font-size:12px;margin-bottom:4px}
+.sched-lesson:hover{transform:scale(1.04);box-shadow:0 0 12px rgba(0,229,255,.3)}
+.sched-lesson .sl-subj{font-weight:600;color:var(--cyan);font-family:var(--mono);font-size:11.5px;line-height:1.2}
+.sched-lesson .sl-meta{color:var(--muted);font-size:10px;margin-top:2px;line-height:1.2}
+.sched-add{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:5px;background:transparent;border:1px dashed var(--line);color:var(--muted);cursor:pointer;font-size:14px;line-height:14px;text-align:center;padding:0;opacity:0;transition:.15s;font-family:var(--mono)}
+.sched-cell:hover .sched-add{opacity:1}
+.sched-add:hover{border-color:var(--cyan);color:var(--cyan)}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.cal-head h3{font-family:var(--mono);font-size:17px;color:#a8ecff;text-transform:capitalize}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-dow{text-align:center;color:var(--muted);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:4px 0}
+.cal-day{aspect-ratio:1;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px;font-size:12px;cursor:pointer;transition:.15s;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.cal-day:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 0 10px rgba(0,229,255,.2)}
+.cal-day.empty{background:transparent;border:none;cursor:default}
+.cal-day.empty:hover{transform:none;box-shadow:none}
+.cal-day.today{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+.cal-day .cd-num{font-family:var(--mono);font-weight:600;font-size:13px}
+.cal-day .cd-pct{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:1px;line-height:1.2}
+.cal-day .cd-bar{margin-top:auto;height:5px;border-radius:3px;background:var(--line);transition:background .3s}
+.cal-legend{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.cal-legend span{display:flex;align-items:center;gap:6px}
+.cal-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.audit-row{display:grid;grid-template-columns:130px 100px 1fr;gap:10px;padding:10px;border-bottom:1px solid var(--line);font-size:13px;animation:rowIn .4s ease both;align-items:center}
+.audit-row:hover{background:rgba(0,229,255,.04)}
+.audit-time{font-family:var(--mono);color:var(--muted);font-size:11.5px}
+.audit-desc{color:var(--text);font-size:13px;line-height:1.3}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:6px}
+.ach{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center;transition:.2s}
+.ach.unlocked{border-color:var(--yellow);box-shadow:0 0 10px rgba(255,196,0,.18)}
+.ach.locked{opacity:.38;filter:grayscale(.7)}
+.ach .ach-icon{font-size:26px;margin-bottom:4px;line-height:1}
+.ach .ach-name{font-family:var(--mono);font-size:10.5px;color:#a8ecff;line-height:1.2}
+.ach .ach-desc{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.3}
+@media(max-width:640px){.sched-grid{grid-template-columns:60px repeat(6,minmax(70px,1fr));overflow-x:auto}.audit-row{grid-template-columns:1fr;gap:4px}.cmd-box{max-width:90%}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="wrap">
+  <header>
+    <div class="logo">&lt;/&gt;</div>
+    <div>
+      <h1>ИСП<span>://</span>Электронный журнал<span class="cursor"></span></h1>
+      <p>Специальность 09.02.07 «Информационные системы и программирование»</p>
+    </div>
+    <div class="header-right header-btns">
+      <button class="icon-btn" id="cmd-btn" onclick="openCmdPalette()" title="Командная палитра (Ctrl+K)">⌘</button>
+      <button class="icon-btn" id="rand-btn" onclick="randomCaller()" title="Случайный вызов (R)">🎲</button>
+      <div class="notif-wrap">
+        <button class="icon-btn" id="notif-btn" onclick="toggleNotifications(event)" title="Уведомления">🔔<span class="notif-badge" id="notif-count" style="display:none">0</span></button>
+      </div>
+      <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" title="Сменить тему">🌙</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="dash">[ Панель ]</button>
+    <button class="tab" data-tab="students">[ Студенты ]</button>
+    <button class="tab" data-tab="attendance">[ Посещаемость ]</button>
+    <button class="tab" data-tab="grades">[ Оценки ]</button>
+    <button class="tab" data-tab="report">[ Отчёт ]</button>
+    <button class="tab" data-tab="schedule">[ Расписание ]</button>
+    <button class="tab" data-tab="calendar">[ Календарь ]</button>
+    <button class="tab" data-tab="history">[ История ]</button>
+    <button class="tab" data-tab="practice">[ Производственная практика ]</button>
+  </div>
+
+  <!-- ПАНЕЛЬ -->
+  <section id="tab-dash">
+    <div id="dash-stats" class="stat-grid"></div>
+    <div class="card">
+      <h2>attendance_dynamics()</h2>
+      <canvas id="chart"></canvas>
+    </div>
+    <div class="dash-grid">
+      <div class="card">
+        <h2>top_students()</h2>
+        <div id="dash-top"></div>
+      </div>
+      <div class="card">
+        <h2>at_risk_students()</h2>
+        <div id="dash-risk"></div>
+      </div>
+      <div class="card">
+        <h2>group_stats()</h2>
+        <div id="dash-groups"></div>
+      </div>
+      <div class="card">
+        <h2>recent_activity()</h2>
+        <div id="dash-recent"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- СТУДЕНТЫ -->
+  <section id="tab-students" class="hidden">
+    <div class="card">
+      <h2>add_student()</h2>
+      <div class="row">
+        <input id="inp-name" placeholder="ФИО студента" style="flex:1;min-width:200px">
+        <input id="inp-group" placeholder="Группа" style="width:140px">
+        <button class="btn" onclick="addStudent()">＋ Добавить</button>
+        <button class="btn ghost" onclick="openBulkImport()">📋 Массовый импорт</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">students.db <span id="cnt" class="badge b-blue">0</span></h2>
+        <div class="row">
+          <input id="search" placeholder="🔍 SELECT * WHERE name LIKE..." oninput="renderStudents()">
+          <select id="filter-group" onchange="renderStudents()"><option value="">Все группы</option></select>
+          <select id="sort-by" onchange="renderStudents()">
+            <option value="name">Сортировка: по имени</option>
+            <option value="group">Сортировка: по группе</option>
+            <option value="abs">Сначала с пропусками</option>
+            <option value="grade">Сначала отличники</option>
+          </select>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>id</th><th>ФИО</th><th>Группа</th><th>Пропуски</th><th>Ср. оценка</th><th style="width:130px">Действия</th></tr></thead>
+        <tbody id="students-body"></tbody>
+      </table>
+      <div id="students-empty" class="empty hidden">// студентов пока нет — добавьте первого выше</div>
+    </div>
+  </section>
+
+  <!-- ПОСЕЩАЕМОСТЬ -->
+  <section id="tab-attendance" class="hidden">
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">mark_attendance()</h2>
+        <div class="row">
+          <input type="date" id="att-date">
+          <select id="att-group" onchange="renderAttendance()"><option value="">Все группы</option></select>
+          <button class="btn ghost" onclick="markAll('present')">Все присутствуют</button>
+          <button class="btn ghost" onclick="clearDay()">Очистить день</button>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:12px;font-family:var(--mono)">// П — присутствовал · Н — отсутствовал · О — опоздал · У — уважительная</p>
+      <table>
+        <thead><tr><th>id</th><th>ФИО</th><th>Группа</th><th>Статус</th></tr></thead>
+        <tbody id="att-body"></tbody>
+      </table>
+      <div id="att-empty" class="empty hidden">// нет студентов для отметки</div>
+    </div>
+  </section>
+
+  <!-- ОЦЕНКИ -->
+  <section id="tab-grades" class="hidden">
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">set_grade()</h2>
+        <div class="row">
+          <select id="grade-subject" onchange="renderGrades()"></select>
+          <input id="new-subject" placeholder="Новый предмет" style="width:160px">
+          <button class="btn ghost sm" onclick="addSubject()">＋ Предмет</button>
+          <button class="btn danger sm" onclick="delSubject()">🗑 Предмет</button>
+          <input type="date" id="grade-date" onchange="renderGrades()">
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:12px;font-family:var(--mono)">// нажмите на оценку, чтобы поставить; ✕ — стереть</p>
+      <table>
+        <thead><tr><th>id</th><th>ФИО</th><th>Группа</th><th>Оценка</th><th>Средний балл</th></tr></thead>
+        <tbody id="grades-body"></tbody>
+      </table>
+      <div id="grades-empty" class="empty hidden">// нет студентов — добавьте их во вкладке «Студенты»</div>
+    </div>
+  </section>
+
+  <!-- ОТЧЁТ -->
+  <section id="tab-report" class="hidden">
+    <div class="card">
+      <h2>generate_report()</h2>
+      <div class="row">
+        <label style="color:var(--muted);font-size:14px;font-family:var(--mono)">FROM <input type="date" id="rep-from"></label>
+        <label style="color:var(--muted);font-size:14px;font-family:var(--mono)">TO <input type="date" id="rep-to"></label>
+        <button class="btn" onclick="renderReport()">Сформировать</button>
+        <button class="btn ghost" onclick="exportCSV()">⬇ export.csv</button>
+        <button class="btn ghost" onclick="exportJSON()">💾 backup.json</button>
+        <label class="btn ghost" style="margin:0">📂 import.json<input type="file" accept=".json" class="hidden" onchange="importJSON(event)"></label>
+        <button class="btn danger" onclick="resetDemo()">Сброс</button>
+        <button class="btn ghost" onclick="window.print()">🖨 print()</button>
+      </div>
+    </div>
+    <div id="rep-stats" class="stat-grid"></div>
+    <div class="card">
+      <h2>SELECT * FROM report</h2>
+      <table>
+        <thead><tr><th>ФИО</th><th>Группа</th><th>Занятий</th><th>Присутствовал</th><th>Опозданий</th><th>Пропусков</th><th>Ср. оценка</th><th>%</th></tr></thead>
+        <tbody id="rep-body"></tbody>
+      </table>
+      <div id="rep-empty" class="empty hidden">// за выбранный период отметок нет</div>
+    </div>
+  </section>
+
+  <!-- РАСПИСАНИЕ -->
+  <section id="tab-schedule" class="hidden">
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">schedule.json</h2>
+        <div class="row">
+          <select id="sched-group" onchange="renderSchedule()"></select>
+          <button class="btn ghost sm" onclick="exportSchedule()">⬇ sched.csv</button>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:12px;font-family:var(--mono)">// кликните на занятие — изменить · shift+клик — удалить · «+» — добавить</p>
+      <div id="sched-grid" class="sched-grid"></div>
+    </div>
+  </section>
+
+  <!-- КАЛЕНДАРЬ -->
+  <section id="tab-calendar" class="hidden">
+    <div class="card">
+      <div class="cal-head">
+        <button class="btn ghost sm" onclick="calMove(-1)">←</button>
+        <h3 id="cal-title"></h3>
+        <div class="row">
+          <button class="btn ghost sm" onclick="calMove(1)">→</button>
+          <button class="btn ghost sm" onclick="calToday()">Сегодня</button>
+        </div>
+      </div>
+      <div id="cal-dow" class="cal-grid"></div>
+      <div id="cal-grid" class="cal-grid" style="margin-top:5px"></div>
+      <div class="cal-legend">
+        <span><i style="background:var(--green)"></i> ≥80%</span>
+        <span><i style="background:var(--yellow)"></i> 50-79%</span>
+        <span><i style="background:var(--red)"></i> &lt;50%</span>
+        <span><i style="background:var(--line)"></i> нет данных</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>day_details()</h2>
+      <div id="cal-details">// выберите день в календаре</div>
+    </div>
+  </section>
+
+  <!-- ИСТОРИЯ -->
+  <section id="tab-history" class="hidden">
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">audit_log.jsonl</h2>
+        <div class="row">
+          <button class="btn ghost sm" onclick="clearAudit()">🗑 Очистить</button>
+        </div>
+      </div>
+      <div id="audit-list"></div>
+    </div>
+  </section>
+
+  <!-- ПРОИЗВОДСТВЕННАЯ ПРАКТИКА -->
+  <section id="tab-practice" class="hidden">
+    <div id="prac-stats" class="prac-stats"></div>
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">internship.db</h2>
+        <div class="row">
+          <div class="view-toggle" id="prac-view-toggle">
+            <button class="active" data-view="table">Распределение</button>
+            <button data-view="companies">Компании</button>
+            <button data-view="diary">Дневник</button>
+            <button data-view="documents">Документы</button>
+            <button data-view="feedback">Отзывы</button>
+            <button data-view="deadlines">Дедлайны</button>
+          </div>
+          <button class="btn sm" onclick="openCompanyModal()">🏢 Компания</button>
+          <button class="btn sm" onclick="openAssignModal()">📝 Назначить</button>
+          <button class="btn ghost sm" onclick="exportPracticeCSV()">⬇ prac.csv</button>
+        </div>
+      </div>
+      <div id="prac-filters" class="row" style="margin-bottom:14px">
+        <select id="prac-f-group" onchange="renderPractice()"><option value="">Все группы</option></select>
+        <select id="prac-f-company" onchange="renderPractice()"><option value="">Все компании</option></select>
+        <select id="prac-f-status" onchange="renderPractice()">
+          <option value="">Любой статус</option>
+          <option value="not_assigned">Не распределён</option>
+          <option value="assigned">Распределён</option>
+          <option value="in_progress">На практике</option>
+          <option value="completed">Завершена</option>
+          <option value="report_submitted">Отчёт сдан</option>
+        </select>
+        <input id="prac-f-search" placeholder="🔍 поиск по студенту..." oninput="renderPractice()" style="flex:1;min-width:160px">
+      </div>
+      <!-- Вид: Распределение (таблица) -->
+      <div id="prac-view-table">
+        <table class="prac-table">
+          <thead><tr><th>Студент</th><th>Группа</th><th>Компания</th><th>Период</th><th>Прогресс</th><th>Статус</th><th>Куратор</th><th>Оценка</th><th style="width:140px">Действия</th></tr></thead>
+          <tbody id="prac-tbody"></tbody>
+        </table>
+        <div id="prac-empty" class="empty hidden">// нет записей по фильтру</div>
+      </div>
+      <!-- Вид: Компании (карточки) -->
+      <div id="prac-view-companies" class="hidden">
+        <div id="prac-companies" class="company-grid"></div>
+      </div>
+      <!-- Вид: Дневник -->
+      <div id="prac-view-diary" class="hidden">
+        <div class="row" style="margin-bottom:14px">
+          <select id="diary-student" onchange="renderDiary()" style="flex:1;min-width:220px"></select>
+        </div>
+        <div id="diary-content"></div>
+      </div>
+      <!-- Вид: Документы -->
+      <div id="prac-view-documents" class="hidden">
+        <div class="row" style="margin-bottom:14px">
+          <select id="docs-student" onchange="renderDocuments()" style="flex:1;min-width:220px"></select>
+        </div>
+        <div id="docs-content"></div>
+      </div>
+      <!-- Вид: Отзывы -->
+      <div id="prac-view-feedback" class="hidden">
+        <div id="feedback-content"></div>
+      </div>
+      <!-- Вид: Дедлайны -->
+      <div id="prac-view-deadlines" class="hidden">
+        <div id="deadlines-content"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО КАРТОЧКИ СТУДЕНТА -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- COMMAND PALETTE -->
+<div class="cmd-overlay" id="cmd-overlay" onclick="if(event.target===this)closeCmdPalette()">
+  <div class="cmd-box">
+    <input class="cmd-input" id="cmd-input" placeholder="> Введите команду..." oninput="renderCmdList()">
+    <div class="cmd-list" id="cmd-list"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATION BACKDROP -->
+<div class="notif-backdrop" id="notif-backdrop" onclick="closeNotifications()"></div>
+
+<!-- NOTIFICATION SIDE PANEL -->
+<div class="notif-panel" id="notif-panel"></div>
+
+<!-- COMPANY MODAL -->
+<div class="modal-overlay" id="company-overlay" onclick="if(event.target===this)closeCompanyModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeCompanyModal()">✕</button>
+    <h3 id="company-modal-title">🏢 Добавить компанию</h3>
+    <div class="sub">Данные организации-партнёра практики</div>
+    <input type="hidden" id="company-id">
+    <div class="form-grid">
+      <div class="full"><label>Название организации</label><input id="company-name" placeholder='ООО «Яндекс»'></div>
+      <div><label>Специализация</label><input id="company-spec" placeholder="Разработка ПО"></div>
+      <div><label>Мест (позиций)</label><input id="company-positions" type="number" min="0" value="3"></div>
+      <div class="full"><label>Адрес</label><input id="company-address" placeholder="Москва, ул. Льва Толстого, 16"></div>
+      <div><label>Телефон</label><input id="company-phone" placeholder="+7 (495) 739-70-00"></div>
+      <div><label>Email</label><input id="company-email" placeholder="hr@company.ru"></div>
+      <div class="full"><label>Куратор от компании</label><input id="company-supervisor" placeholder="Иванов И.И."></div>
+      <div class="full"><label>Заметка</label><textarea id="company-notes" placeholder="Особые условия, требования к студентам..." style="min-height:60px"></textarea></div>
+    </div>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn ghost" onclick="closeCompanyModal()">Отмена</button>
+      <button class="btn" onclick="saveCompany()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASSIGN MODAL -->
+<div class="modal-overlay" id="assign-overlay" onclick="if(event.target===this)closeAssignModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAssignModal()">✕</button>
+    <h3>📝 Назначение на практику</h3>
+    <div class="sub">Распределение студента по компании</div>
+    <input type="hidden" id="assign-id">
+    <div class="form-grid">
+      <div class="full"><label>Студент</label><select id="assign-student"></select></div>
+      <div class="full"><label>Компания</label><select id="assign-company"></select></div>
+      <div><label>Дата начала</label><input id="assign-start" type="date"></div>
+      <div><label>Дата окончания</label><input id="assign-end" type="date"></div>
+      <div class="full"><label>Куратор от компании</label><input id="assign-csupervisor" placeholder="Петров П.П."></div>
+      <div class="full"><label>Куратор от колледжа</label><input id="assign-collsupervisor" placeholder="Сидорова С.С."></div>
+      <div><label>Статус</label><select id="assign-status">
+        <option value="assigned">Распределён</option>
+        <option value="in_progress">На практике</option>
+        <option value="completed">Завершена</option>
+        <option value="report_submitted">Отчёт сдан</option>
+      </select></div>
+      <div><label>Оценка (2-5 или пусто)</label><input id="assign-grade" type="number" min="2" max="5" placeholder="—"></div>
+      <div class="full"><label>Задание на практику</label><textarea id="assign-task" placeholder="Изучение стека технологий, участие в разработке модуля..." style="min-height:70px"></textarea></div>
+    </div>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn ghost" onclick="closeAssignModal()">Отмена</button>
+      <button class="btn" onclick="saveAssignment()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- DIARY MODAL -->
+<div class="modal-overlay" id="diary-overlay" onclick="if(event.target===this)closeDiaryModal()">
+  <div class="modal" style="max-width:600px">
+    <button class="modal-close" onclick="closeDiaryModal()">✕</button>
+    <h3>📖 Дневник практики</h3>
+    <div class="sub" id="diary-modal-sub"></div>
+    <div id="diary-modal-content"></div>
+  </div>
+</div>
+
+<!-- RANDOM CALLER -->
+<div class="modal-overlay" id="rand-overlay" onclick="if(event.target===this)closeRandCaller()">
+  <div class="modal" style="max-width:420px;text-align:center">
+    <button class="modal-close" onclick="closeRandCaller()">✕</button>
+    <h3>🎲 Случайный вызов</h3>
+    <div class="sub">Выбор студента для ответа у доски</div>
+    <div class="wheel">
+      <div class="pointer">▼</div>
+      <svg id="wheel-svg" viewBox="0 0 200 200"></svg>
+    </div>
+    <div class="wheel-result" id="wheel-result">// нажмите «Крутить»</div>
+    <div class="row" style="justify-content:center;margin-top:18px">
+      <select id="rand-group" style="max-width:160px" onchange="drawWheel()"><option value=""><option value=""></select>
+      <button class="btn" onclick="spinWheel()">🎯 Крутить</button>
+      <button class="btn ghost" onclick="if(window._lastRandomId)openCard(window._lastRandomId)" id="rand-card-btn" style="display:none">📄 Карточка</button>
+    </div>
+  </div>
+</div>
+
+<!-- BULK IMPORT -->
+<div class="modal-overlay" id="bulk-overlay" onclick="if(event.target===this)closeBulkImport()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeBulkImport()">✕</button>
+    <h3>📋 Массовый импорт студентов</h3>
+    <div class="sub">По одной строке на студента · разделитель: ; (или запятая / Tab)</div>
+    <textarea class="bulk-textarea" id="bulk-text" placeholder="Иванов Иван Иванович; ИВТ-101&#10;Петрова Мария Сергеевна; ИВТ-101&#10;Сидоров Алексей Павлович; ИВТ-102" oninput="updateBulkPreview()"></textarea>
+    <div class="bulk-preview" id="bulk-preview"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn ghost" onclick="closeBulkImport()">Отмена</button>
+      <button class="btn" onclick="doBulkImport()">Импортировать</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHORTCUTS -->
+<div class="modal-overlay" id="shortcuts-overlay" onclick="if(event.target===this)closeShortcuts()">
+  <div class="modal" style="max-width:480px">
+    <button class="modal-close" onclick="closeShortcuts()">✕</button>
+    <h3>⌨️ Горячие клавиши</h3>
+    <div class="sub">Команды для быстрой работы с журналом</div>
+    <div class="shortcut-row"><span>Командная палитра</span><span><span class="kbd">Ctrl</span>+<span class="kbd">K</span></span></div>
+    <div class="shortcut-row"><span>Справка по клавишам</span><span><span class="kbd">?</span></span></div>
+    <div class="shortcut-row"><span>Поиск студента</span><span><span class="kbd">/</span></span></div>
+    <div class="shortcut-row"><span>Случайный вызов</span><span><span class="kbd">R</span></span></div>
+    <div class="shortcut-row"><span>Перейти: Панель</span><span><span class="kbd">G</span> <span class="kbd">D</span></span></div>
+    <div class="shortcut-row"><span>Перейти: Студенты</span><span><span class="kbd">G</span> <span class="kbd">S</span></span></div>
+    <div class="shortcut-row"><span>Перейти: Посещаемость</span><span><span class="kbd">G</span> <span class="kbd">A</span></span></div>
+    <div class="shortcut-row"><span>Перейти: Оценки</span><span><span class="kbd">G</span> <span class="kbd">G</span></span></div>
+    <div class="shortcut-row"><span>Перейти: Отчёт</span><span><span class="kbd">G</span> <span class="kbd">R</span></span></div>
+    <div class="shortcut-row"><span>Перейти: Расписание</span><span><span class="kbd">G</span> <span class="kbd">H</span></span></div>
+    <div class="shortcut-row"><span>Перейти: Календарь</span><span><span class="kbd">G</span> <span class="kbd">C</span></span></div>
+    <div class="shortcut-row"><span>Перейти: История</span><span><span class="kbd">G</span> <span class="kbd">I</span></span></div>
+    <div class="shortcut-row"><span>Перейти: Практика</span><span><span class="kbd">G</span> <span class="kbd">P</span></span></div>
+    <div class="shortcut-row"><span>Закрыть окно</span><span><span class="kbd">Esc</span></span></div>
+  </div>
+</div>
+
+<script>
+
+// ================= ХРАНИЛИЩЕ =================
+const LS_KEY='studentJournal_v3', THEME_KEY='isp-theme';
+let DB=load();
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(LS_KEY));if(d&&d.students&&d.subjects){d.students.forEach(s=>{if(s.note===undefined)s.note=''});return d}}catch(e){}
+  const d=demoData();d.students.forEach(s=>s.note='');return d;
+}
+function demoData(){
+  const iso=today();
+  return {
+    students:[
+      // ИВТ-101 (4 студента)
+      {id:1,name:'Иванов Иван Иванович',group:'ИВТ-101'},
+      {id:2,name:'Петрова Мария Сергеевна',group:'ИВТ-101'},
+      {id:3,name:'Козлов Артём Игоревич',group:'ИВТ-101'},
+      {id:4,name:'Фёдорова Елена Александровна',group:'ИВТ-101'},
+      // ИВТ-102 (4 студента)
+      {id:5,name:'Сидоров Алексей Павлович',group:'ИВТ-102'},
+      {id:6,name:'Кузнецова Анна Дмитриевна',group:'ИВТ-102'},
+      {id:7,name:'Морозов Сергей Викторович',group:'ИВТ-102'},
+      {id:8,name:'Васильева Ольга Андреевна',group:'ИВТ-102'},
+      // ИВТ-201 (4 студента)
+      {id:9,name:'Смирнов Дмитрий Андреевич',group:'ИВТ-201'},
+      {id:10,name:'Попова Екатерина Романовна',group:'ИВТ-201'},
+      {id:11,name:'Новиков Павел Олегович',group:'ИВТ-201'},
+      {id:12,name:'Захарова Дарья Максимовна',group:'ИВТ-201'},
+      // ИС-101 (4 студента)
+      {id:13,name:'Лебедев Роман Николаевич',group:'ИС-101'},
+      {id:14,name:'Григорьева Софья Кирилловна',group:'ИС-101'},
+      {id:15,name:'Павлов Игорь Антонович',group:'ИС-101'},
+      {id:16,name:'Соколова Алина Денисовна',group:'ИС-101'},
+      // ИС-102 (3 студента)
+      {id:17,name:'Михайлов Тимур Артёмович',group:'ИС-102'},
+      {id:18,name:'Никитина Виктория Игоревна',group:'ИС-102'},
+      {id:19,name:'Орлов Максим Сергеевич',group:'ИС-102'},
+      // ИС-201 (3 студента)
+      {id:20,name:'Волков Алексей Романович',group:'ИС-201'},
+      {id:21,name:'Титова Анастасия Павловна',group:'ИС-201'},
+      {id:22,name:'Громов Денис Алексеевич',group:'ИС-201'}
+    ],
+    subjects:['Математика','Программирование','Базы данных','Web-разработка','Операционные системы'],
+    attendance:{[iso]:{1:'present',2:'present',3:'absent',4:'present',5:'late',6:'present',7:'present',8:'absent',9:'present',10:'present',11:'late',12:'present',13:'present',14:'excused',15:'present',16:'present',17:'absent',18:'present',19:'present',20:'present',21:'late',22:'present'}},
+    grades:{'Программирование':{[iso]:{1:5,2:4,3:2,4:5,5:3,6:4,7:5,8:3,9:4,10:5,11:3,12:4,13:5,14:4,15:3,16:5,17:2,18:4,19:5,20:4,21:3,22:5}}}
+  };
+}
+function save(){localStorage.setItem(LS_KEY,JSON.stringify(DB))}
+function nextId(){return DB.students.reduce((m,s)=>Math.max(m,s.id),0)+1}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function today(){return new Date().toISOString().slice(0,10)}
+let toastTimer=null;
+function toast(msg,actionLabel,actionFn){
+  const t=document.getElementById('toast');
+  t.innerHTML=esc(msg)+(actionLabel?` <button onclick="(${actionFn.toString()})()">↩ ${esc(actionLabel)}</button>`:'');
+  t.classList.remove('show');void t.offsetWidth;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),5000);
+}
+
+const STATUSES={present:{label:'П',cls:'b-green',name:'Присутствовал'},absent:{label:'Н',cls:'b-red',name:'Отсутствовал'},late:{label:'О',cls:'b-yellow',name:'Опоздал'},excused:{label:'У',cls:'b-blue',name:'Уважительная'}};
+const GRADES=[5,4,3,2];
+
+function avgGrade(id){
+  let sum=0,n=0;
+  for(const subj of Object.values(DB.grades))
+    for(const day of Object.values(subj))
+      if(day[id]){sum+=day[id];n++}
+  return n?+(sum/n).toFixed(1):null;
+}
+function absences(id){return Object.values(DB.attendance).filter(d=>d[id]==='absent').length}
+function isStar(id){const a=avgGrade(id);return a!==null&&a>=4.5}
+
+// ================= ТЕМА =================
+function applyTheme(){document.body.dataset.theme=localStorage.getItem(THEME_KEY)||'dark';
+  document.getElementById('theme-btn').textContent=document.body.dataset.theme==='light'?'☀️':'🌙';}
+function toggleTheme(){localStorage.setItem(THEME_KEY,document.body.dataset.theme==='light'?'dark':'light');applyTheme();drawChart(true)}
+applyTheme();
+
+// ================= ВКЛАДКИ =================
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  ['dash','students','attendance','grades','report'].forEach(t=>{
+    const sec=document.getElementById('tab-'+t);
+    const show=t===b.dataset.tab;
+    sec.classList.toggle('hidden',!show);
+    if(show){sec.classList.remove('section-in');void sec.offsetWidth;sec.classList.add('section-in')}
+  });
+  if(b.dataset.tab==='dash')renderDash();
+  if(b.dataset.tab==='attendance')renderAttendance();
+  if(b.dataset.tab==='grades')renderGrades();
+  if(b.dataset.tab==='report')renderReport();
+});
+
+// ================= ПАНЕЛЬ (ДАШБОРД) =================
+function animateNum(el,target,suffix=''){
+  const dur=700,t0=performance.now();
+  (function tick(t){const k=Math.min(1,(t-t0)/dur);el.textContent=Math.round(target*(1-Math.pow(1-k,3)))+suffix;if(k<1)requestAnimationFrame(tick)})(t0);
+}
+function renderDash(){
+  const n=DB.students.length,ng=groups().length,ns=DB.subjects.length;
+  const tt=Object.values(DB.attendance).reduce((m,d)=>m+Object.keys(d).length,0);
+  const allGrades=[];for(const s of Object.values(DB.grades))for(const d of Object.values(s))for(const v of Object.values(d))allGrades.push(v);
+  const avgG=allGrades.length?+(allGrades.reduce((a,b)=>a+b,0)/allGrades.length).toFixed(1):0;
+  const tp=Object.values(DB.attendance).reduce((m,d)=>m+Object.values(d).filter(v=>v==='present').length,0);
+  const attP=tt?Math.round(tp/tt*100):0;
+  const stats=[['Студентов',n,''],['Групп',ng,''],['Предметов',ns,''],['Всего отметок',tt,''],['Ср. оценка',avgG,''],['Посещаемость',attP,'%']];
+  document.getElementById('dash-stats').innerHTML=stats.map(([lbl,v,s],i)=>
+    `<div class="stat" style="animation-delay:${i*60}ms"><div class="num" data-target="${v}" data-suffix="${s}">0</div><div class="lbl">${lbl}</div>${lbl==='Посещаемость'?`<div class="progress"><div data-w="${attP}"></div></div>`:''}</div>`).join('');
+  document.querySelectorAll('#dash-stats .num').forEach(el=>animateNum(el,+el.dataset.target,el.dataset.suffix));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#dash-stats .progress>div').forEach(b=>b.style.width=b.dataset.w+'%')));
+
+  // топ-5 по оценкам
+  const top=[...DB.students].map(s=>({s,a:avgGrade(s.id)})).filter(x=>x.a!==null).sort((a,b)=>b.a-a.a).slice(0,5);
+  document.getElementById('dash-top').innerHTML=top.length?top.map((x,i)=>
+    `<div class="list-item"><span class="nm" onclick="openCard(${x.s.id})">${i===0&&x.a>=4.5?'⭐ ':''}${i+1}. ${esc(x.s.name)}</span><span class="badge ${x.a>=4?'b-green':x.a>=3?'b-yellow':'b-red'}">${x.a}</span></div>`).join('')
+    :'<div class="empty">// оценок пока нет</div>';
+
+  // должники
+  const risk=DB.students.map(s=>({s,ab:absences(s.id),a:avgGrade(s.id)})).filter(x=>x.ab>=3||(x.a!==null&&x.a<3)).sort((a,b)=>b.ab-a.ab);
+  document.getElementById('dash-risk').innerHTML=risk.length?risk.map(x=>
+    `<div class="list-item"><span class="nm" onclick="openCard(${x.s.id})">${esc(x.s.name)}</span>
+     <span>${x.ab?`<span class="badge b-red" title="Пропуски">${x.ab} проп.</span> `:''}${x.a!==null&&x.a<3?`<span class="badge b-yellow" title="Ср. оценка">${x.a}</span>`:''}</span></div>`).join('')
+    :'<div class="empty">// должников нет — отлично!</div>';
+
+  // статистика по группам
+  document.getElementById('dash-groups').innerHTML=groups().map(g=>{
+    const st=DB.students.filter(s=>s.group===g);let tt2=0,p2=0;
+    for(const d of Object.values(DB.attendance))for(const s of st)if(d[s.id]){tt2++;if(d[s.id]==='present')p2++}
+    const pct=tt2?Math.round(p2/tt2*100):0;
+    return `<div class="list-item"><span>${esc(g)} <span class="badge b-blue">${st.length} чел.</span></span><span><b>${pct}%</b></span></div>
+      <div class="progress" style="margin:-4px 0 10px"><div data-w="${pct}"></div></div>`;}).join('')||'<div class="empty">// групп нет</div>';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#dash-groups .progress>div').forEach(b=>b.style.width=b.dataset.w+'%')));
+
+  // последняя активность
+  const dates=Object.keys(DB.attendance).sort().slice(-5).reverse();
+  const recent=[];
+  dates.forEach(d=>{const marks=Object.entries(DB.attendance[d]);
+    if(marks.length)recent.push({d,total:marks.length,abs:marks.filter(([,v])=>v==='absent').length});});
+  document.getElementById('dash-recent').innerHTML=recent.length?recent.map(r=>
+    `<div class="list-item"><span>📅 ${r.d}</span><span>${r.abs?`<span class="badge b-red">${r.abs} проп.</span>`:'<span class="badge b-green">все были</span>'} <span class="badge b-blue">${r.total} отм.</span></span></div>`).join('')
+    :'<div class="empty">// отметок пока нет</div>';
+
+  drawChart();
+}
+
+// ---------- ГРАФИК ПОСЕЩАЕМОСТИ ----------
+let chartAnim=0;
+function drawChart(instant){
+  const cv=document.getElementById('chart');if(!cv||document.getElementById('tab-dash').classList.contains('hidden'))return;
+  const dpr=window.devicePixelRatio||1;
+  const w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*dpr;cv.height=h*dpr;
+  const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const light=document.body.dataset.theme==='light';
+  const col=light?'#2563eb':'#00e5ff';
+  const gridCol=light?'rgba(100,120,160,.18)':'rgba(0,229,255,.08)';
+  const txtCol=light?'#5d6d88':'#6f83a8';
+  const dates=Object.keys(DB.attendance).sort();
+  const pts=dates.map(d=>{
+    const marks=Object.values(DB.attendance[d]);
+    const p=marks.filter(v=>v==='present').length;
+    return{d,v:marks.length?Math.round(p/marks.length*100):0};
+  });
+  if(!pts.length){c.fillStyle=txtCol;c.font='13px Consolas,monospace';c.fillText('// нет данных для графика',16,28);return}
+  const pad={l:38,r:14,t:16,b:26};
+  const iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;
+  cancelAnimationFrame(chartAnim);
+  const t0=performance.now();
+  function frame(t){
+    const k=instant?1:Math.min(1,(t-t0)/900);
+    const e=1-Math.pow(1-k,3);
+    c.clearRect(0,0,w,h);
+    // сетка
+    c.strokeStyle=gridCol;c.fillStyle=txtCol;c.font='10px Consolas,monospace';
+    for(let i=0;i<=4;i++){const y=pad.t+ih-ih*i/4;
+      c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();
+      c.fillText(Math.round(i*25)+'%',6,y+3);}
+    const X=i=>pad.l+(pts.length===1?iw/2:iw*i/(pts.length-1));
+    const Y=v=>pad.t+ih-ih*v/100*e;
+    // заливка
+    c.beginPath();c.moveTo(X(0),pad.t+ih);
+    pts.forEach((p,i)=>c.lineTo(X(i),Y(p.v)));
+    c.lineTo(X(pts.length-1),pad.t+ih);c.closePath();
+    const gr=c.createLinearGradient(0,pad.t,0,pad.t+ih);
+    gr.addColorStop(0,light?'rgba(37,99,235,.25)':'rgba(0,229,255,.22)');
+    gr.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=gr;c.fill();
+    // линия
+    c.beginPath();pts.forEach((p,i)=>i?c.lineTo(X(i),Y(p.v)):c.moveTo(X(0),Y(p.v)));
+    c.strokeStyle=col;c.lineWidth=2;c.shadowColor=col;c.shadowBlur=8;c.stroke();c.shadowBlur=0;
+    // точки
+    pts.forEach((p,i)=>{c.beginPath();c.arc(X(i),Y(p.v),3.5,0,7);c.fillStyle=col;c.fill();
+      c.beginPath();c.arc(X(i),Y(p.v),6,0,7);c.strokeStyle=light?'rgba(37,99,235,.35)':'rgba(0,229,255,.35)';c.stroke();});
+    // подписи дат
+    c.fillStyle=txtCol;
+    const step=Math.ceil(pts.length/8);
+    pts.forEach((p,i)=>{if(i%step===0||i===pts.length-1)c.fillText(p.d.slice(5),X(i)-12,pad.t+ih+16)});
+    if(k<1)chartAnim=requestAnimationFrame(frame);
+  }
+  chartAnim=requestAnimationFrame(frame);
+}
+addEventListener('resize',()=>drawChart(true));
+
+// ================= СТУДЕНТЫ =================
+function groups(){return [...new Set(DB.students.map(s=>s.group))].sort()}
+function fillSelect(id,items,allLabel){
+  const el=document.getElementById(id),cur=el.value;
+  el.innerHTML=(allLabel?`<option value="">${allLabel}</option>`:'')+items.map(g=>`<option>${esc(g)}</option>`).join('');
+  if([...el.options].some(o=>o.value===cur))el.value=cur;
+}
+function renderStudents(){
+  fillSelect('filter-group',groups(),'Все группы');
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  const g=document.getElementById('filter-group').value;
+  const sort=document.getElementById('sort-by').value;
+  let list=DB.students.filter(s=>(!q||s.name.toLowerCase().includes(q))&&(!g||s.group===g));
+  if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  if(sort==='group')list.sort((a,b)=>a.group.localeCompare(b.group)||a.name.localeCompare(b.name,'ru'));
+  if(sort==='abs')list.sort((a,b)=>absences(b.id)-absences(a.id));
+  if(sort==='grade')list.sort((a,b)=>(avgGrade(b.id)??-1)-(avgGrade(a.id)??-1));
+  document.getElementById('students-body').innerHTML=list.map((s,i)=>{
+    const a=absences(s.id),ag=avgGrade(s.id);
+    return `<tr class="anim-row" style="animation-delay:${i*45}ms"><td>${s.id}</td>
+    <td><span class="link-name" onclick="openCard(${s.id})">${isStar(s.id)?'<span class="star">★</span> ':''}${esc(s.name)}</span>${s.note?` <span title="Есть заметка">📝</span>`:''}</td>
+    <td><span class="badge b-blue">${esc(s.group)}</span></td>
+    <td>${a>0?`<span class="badge b-red">${a}</span>`:'<span class="badge b-green">0</span>'}</td>
+    <td>${ag!==null?`<span class="badge ${ag>=4?'b-green':ag>=3?'b-yellow':'b-red'}">${ag}</span>`:'—'}</td>
+    <td><button class="btn ghost sm" onclick="editStudent(${s.id})">✏️</button>
+        <button class="btn danger sm" onclick="delStudent(${s.id})">🗑</button></td></tr>`;}).join('');
+  document.getElementById('cnt').textContent=list.length;
+  document.getElementById('students-empty').classList.toggle('hidden',list.length>0);
+}
+function addStudent(){
+  const n=document.getElementById('inp-name').value.trim(),g=document.getElementById('inp-group').value.trim();
+  if(!n){toast('⚠ Введите ФИО');return}
+  DB.students.push({id:nextId(),name:n,group:g||'—',note:''});
+  save();document.getElementById('inp-name').value='';document.getElementById('inp-group').value='';
+  renderStudents();renderDash();toast('✅ Студент добавлен');
+}
+function editStudent(id){
+  const s=DB.students.find(x=>x.id===id);if(!s)return;
+  const n=prompt('ФИО:',s.name);if(n===null)return;
+  const g=prompt('Группа:',s.group);if(g===null)return;
+  s.name=n.trim()||s.name;s.group=g.trim()||s.group;
+  save();renderStudents();renderDash();toast('✅ Данные обновлены');
+}
+let lastDeleted=null;
+function delStudent(id){
+  const s=DB.students.find(x=>x.id===id);
+  if(!confirm(`Удалить студента «${s.name}»?`))return;
+  lastDeleted={student:s,att:{},grades:{}};
+  for(const[d,m]of Object.entries(DB.attendance))if(m[id])lastDeleted.att[d]=m[id];
+  for(const[sb,m]of Object.entries(DB.grades)){const g={};
+    for(const[d,gg]of Object.entries(m))if(gg[id]!==undefined)g[d]=gg[id];
+    if(Object.keys(g).length)lastDeleted.grades[sb]=g;}
+  DB.students=DB.students.filter(x=>x.id!==id);
+  Object.values(DB.attendance).forEach(d=>delete d[id]);
+  Object.values(DB.grades).forEach(subj=>Object.values(subj).forEach(d=>delete d[id]));
+  save();renderStudents();renderAttendance();renderGrades();renderDash();
+  toast('🗑 Студент удалён','Вернуть',undoDelete);
+}
+function undoDelete(){
+  if(!lastDeleted)return;
+  DB.students.push(lastDeleted.student);
+  for(const[d,v]of Object.entries(lastDeleted.att)){if(!DB.attendance[d])DB.attendance[d]={};DB.attendance[d][lastDeleted.student.id]=v}
+  for(const[sb,m]of Object.entries(lastDeleted.grades))for(const[d,g]of Object.entries(m)){
+    if(!DB.grades[sb])DB.grades[sb]={};if(!DB.grades[sb][d])DB.grades[sb][d]={};DB.grades[sb][d][lastDeleted.student.id]=g}
+  save();lastDeleted=null;renderStudents();renderAttendance();renderGrades();renderDash();toast('↩ Студент восстановлен');
+}
+
+// ---------- КАРТОЧКА СТУДЕНТА (МОДАЛКА) ----------
+function openCard(id){
+  const s=DB.students.find(x=>x.id===id);if(!s)return;
+  const ab=absences(s.id),ag=avgGrade(s.id);
+  let tp=0,tt=0;
+  for(const d of Object.values(DB.attendance))if(d[id]){tt++;if(d[id]==='present')tp++}
+  const pct=tt?Math.round(tp/tt*100):0;
+  let gradesHtml='';
+  DB.subjects.forEach(sub=>{
+    const rows=[];
+    if(DB.grades[sub])for(const[d,g]of Object.entries(DB.grades[sub]))if(g[id])rows.push(`<span class="badge ${g[id]>=4?'b-green':g[id]===3?'b-yellow':'b-red'}" title="${d}">${g[id]}</span>`);
+    if(rows.length)gradesHtml+=`<div class="list-item"><span>${esc(sub)}</span><span>${rows.join(' ')}</span></div>`;
+  });
+  const attRows=Object.entries(DB.attendance).filter(([,m])=>m[id]).sort().reverse().slice(0,10)
+    .map(([d,m])=>{const st=m[id];const meta=STATUSES[st]||{cls:'b-blue',name:st};return `<div class="list-item"><span>📅 ${d}</span><span class="badge ${meta.cls}">${meta.name}</span></div>`;}).join('');
+  document.getElementById('modal-content').innerHTML=`
+    <h3>${isStar(id)?'⭐ ':''}${esc(s.name)}</h3>
+    <div class="sub">id=${s.id} · группа ${esc(s.group)}</div>
+    <div class="row" style="margin-bottom:6px">
+      <span class="badge b-blue">Посещаемость: ${pct}%</span>
+      <span class="badge ${ag!==null?(ag>=4?'b-green':ag>=3?'b-yellow':'b-red'):'b-blue'}">Ср. оценка: ${ag??'—'}</span>
+      <span class="badge ${ab?'b-red':'b-green'}">Пропуски: ${ab}</span>
+      <span class="badge b-violet">Отмечен на ${tt} занятиях</span>
+    </div>
+    <h4>// оценки</h4>${gradesHtml||'<div class="empty">// оценок нет</div>'}
+    <h4>// посещаемость (последние)</h4>${attRows||'<div class="empty">// отметок нет</div>'}
+    <h4>// достижения</h4>
+    <div class="ach-grid">${getAchievements(id).map(a=>`<div class="ach ${a.unlocked?'unlocked':'locked'}" title="${a.unlocked?'Получено':'Не получено'}"><div class="ach-icon">${a.icon}</div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div></div>`).join('')}</div>
+    <h4>// заметка</h4>
+    <textarea id="card-note" placeholder="Комментарий, особенности, контакты родителей...">${esc(s.note||'')}</textarea>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button class="btn ghost" onclick="editStudent(${id});closeModal()">✏️ Редактировать</button>
+      <button class="btn danger" onclick="closeModal();delStudent(${id})">🗑 Удалить</button>
+    </div>`;
+  document.getElementById('card-note').onchange=e=>{s.note=e.target.value;save();renderStudents();toast('📝 Заметка сохранена')};
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+// ================= ПОСЕЩАЕМОСТЬ =================
+document.getElementById('att-date').value=today();
+document.getElementById('att-date').onchange=renderAttendance;
+function getDay(){const d=document.getElementById('att-date').value;if(!DB.attendance[d])DB.attendance[d]={};return DB.attendance[d]}
+function renderAttendance(){
+  fillSelect('att-group',groups(),'Все группы');
+  const day=getDay();const g=document.getElementById('att-group').value;
+  const list=DB.students.filter(s=>!g||s.group===g);
+  document.getElementById('att-body').innerHTML=list.map((s,i)=>{
+    const st=day[s.id]||'present';
+    return `<tr class="anim-row" style="animation-delay:${i*45}ms"><td>${s.id}</td>
+    <td><span class="link-name" onclick="openCard(${s.id})">${esc(s.name)}</span></td>
+    <td><span class="badge b-blue">${esc(s.group)}</span></td>
+    <td><div class="status-btns">
+      ${Object.entries(STATUSES).map(([k,v])=>`<button class="st ${st===k?'on-'+k[0]:''}" title="${v.name}" onclick="setStatus(${s.id},'${k}')">${v.label}</button>`).join('')}
+    </div></td></tr>`;}).join('');
+  document.getElementById('att-empty').classList.toggle('hidden',list.length>0);
+}
+function setStatus(id,st){getDay()[id]=st;save();renderAttendance();renderStudents()}
+function markAll(st){const day=getDay();DB.students.forEach(s=>day[s.id]=st);save();renderAttendance();renderDash();toast('✅ Все отмечены: '+STATUSES[st].name)}
+function clearDay(){
+  const d=document.getElementById('att-date').value;
+  if(confirm('Очистить все отметки за '+d+'?')){DB.attendance[d]={};save();renderAttendance();renderDash();toast('🗑 День очищен')}
+}
+
+// ================= ОЦЕНКИ =================
+document.getElementById('grade-date').value=today();
+function fillSubjects(){
+  const el=document.getElementById('grade-subject'),cur=el.value;
+  el.innerHTML=DB.subjects.map(s=>`<option>${esc(s)}</option>`).join('');
+  if([...el.options].some(o=>o.value===cur))el.value=cur;
+}
+function addSubject(){
+  const inp=document.getElementById('new-subject'),v=inp.value.trim();
+  if(!v){toast('⚠ Введите название предмета');return}
+  if(DB.subjects.includes(v)){toast('⚠ Такой предмет уже есть');return}
+  DB.subjects.push(v);if(!DB.grades[v])DB.grades[v]={};
+  inp.value='';save();renderGrades();renderDash();toast('✅ Предмет добавлен: '+v);
+}
+function delSubject(){
+  const v=document.getElementById('grade-subject').value;
+  if(!v)return;
+  if(!confirm(`Удалить предмет «${v}» вместе со всеми оценками?`))return;
+  DB.subjects=DB.subjects.filter(x=>x!==v);delete DB.grades[v];
+  save();renderGrades();renderDash();renderReport();toast('🗑 Предмет удалён');
+}
+function getGradeDay(){const s=document.getElementById('grade-subject').value,d=document.getElementById('grade-date').value;
+  if(!DB.grades[s])DB.grades[s]={};if(!DB.grades[s][d])DB.grades[s][d]={};return DB.grades[s][d]}
+function renderGrades(){
+  fillSubjects();
+  const day=getGradeDay();
+  const subj=document.getElementById('grade-subject').value;
+  document.getElementById('grades-body').innerHTML=DB.students.map((s,i)=>{
+    const g=day[s.id]||null;
+    let sum=0,n=0;
+    if(DB.grades[subj])for(const d of Object.values(DB.grades[subj]))if(d[s.id]){sum+=d[s.id];n++}
+    const avg=n?+(sum/n).toFixed(1):null;
+    return `<tr class="anim-row" style="animation-delay:${i*45}ms"><td>${s.id}</td>
+    <td><span class="link-name" onclick="openCard(${s.id})">${esc(s.name)}</span></td>
+    <td><span class="badge b-blue">${esc(s.group)}</span></td>
+    <td><div class="status-btns">
+      ${GRADES.map(v=>`<button class="st ${g===v?'on-'+(v===5?'p':v===4?'e':v===3?'l':'a'):''}" onclick="setGrade(${s.id},${v})">${v}</button>`).join('')}
+      ${g?`<button class="st" style="width:auto;padding:0 10px" title="Стереть" onclick="setGrade(${s.id},null)">✕</button>`:''}
+    </div></td>
+    <td>${avg!==null?`<span class="badge ${avg>=4?'b-green':avg>=3?'b-yellow':'b-red'}">${avg}</span>`:'—'}</td></tr>`;}).join('');
+  document.getElementById('grades-empty').classList.toggle('hidden',DB.students.length>0);
+}
+function setGrade(id,g){const day=getGradeDay();if(g===null)delete day[id];else day[id]=g;save();renderGrades();renderStudents()}
+
+// ================= ОТЧЁТ =================
+document.getElementById('rep-from').value=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+document.getElementById('rep-to').value=today();
+function repData(){
+  const from=document.getElementById('rep-from').value,to=document.getElementById('rep-to').value;
+  return DB.students.map(s=>{
+    let p=0,a=0,l=0,e=0,tot=0;
+    for(const[d,marks]of Object.entries(DB.attendance)){
+      if(d<from||d>to)continue;
+      if(marks[s.id]){tot++;
+        if(marks[s.id]==='present')p++;else if(marks[s.id]==='absent')a++;
+        else if(marks[s.id]==='late')l++;else e++;}
+    }
+    return{s,tot,p,a,l,e,pct:tot?Math.round(p/tot*100):0,ag:avgGrade(s.id)};
+  });
+}
+function renderReport(){
+  const data=repData();
+  const tp=data.reduce((m,r)=>m+r.p,0),ta=data.reduce((m,r)=>m+r.a,0),tl=data.reduce((m,r)=>m+r.l,0),te=data.reduce((m,r)=>m+r.e,0),tt=data.reduce((m,r)=>m+r.tot,0);
+  const overall=tt?Math.round(tp/tt*100):0;
+  const stats=[['Всего отметок',tt,''],['Присутствовало',tp,''],['Пропусков',ta,''],['Опозданий',tl,''],['Уважительных',te,''],['Посещаемость',overall,'%']];
+  document.getElementById('rep-stats').innerHTML=stats.map(([lbl,num,suf],i)=>
+    `<div class="stat" style="animation-delay:${i*70}ms"><div class="num" data-target="${num}" data-suffix="${suf}">0</div><div class="lbl">${lbl}</div>${lbl==='Посещаемость'?`<div class="progress"><div data-w="${overall}"></div></div>`:''}</div>`).join('');
+  document.querySelectorAll('#rep-stats .num').forEach(el=>animateNum(el,+el.dataset.target,el.dataset.suffix));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#rep-stats .progress>div').forEach(b=>b.style.width=b.dataset.w+'%')));
+  document.getElementById('rep-body').innerHTML=data.filter(r=>r.tot>0||r.ag!==null).map((r,i)=>`<tr class="anim-row" style="animation-delay:${i*45}ms">
+    <td><span class="link-name" onclick="openCard(${r.s.id})">${esc(r.s.name)}</span></td>
+    <td><span class="badge b-blue">${esc(r.s.group)}</span></td>
+    <td>${r.tot}</td><td><span class="badge b-green">${r.p}</span></td>
+    <td>${r.l?`<span class="badge b-yellow">${r.l}</span>`:'0'}</td>
+    <td>${r.a+r.e?`<span class="badge b-red">${r.a+r.e}</span>`:'0'}</td>
+    <td>${r.ag!==null?`<span class="badge b-violet">${r.ag}</span>`:'—'}</td>
+    <td><b>${r.pct}%</b><div class="progress"><div data-w="${r.pct}"></div></div></td></tr>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#rep-body .progress>div').forEach(b=>b.style.width=b.dataset.w+'%')));
+  document.getElementById('rep-empty').classList.toggle('hidden',data.some(r=>r.tot>0));
+}
+function exportCSV(){
+  const rows=[['ФИО','Группа','Занятий','Присутствовал','Опозданий','Пропусков','Ср. оценка','%']];
+  repData().filter(r=>r.tot>0||r.ag!==null).forEach(r=>rows.push([r.s.name,r.s.group,r.tot,r.p,r.l,r.a+r.e,r.ag??'',r.pct+'%']));
+  downloadBlob('\ufeff'+rows.map(r=>r.map(c=>`"${c}"`).join(';')).join('\n'),'text/csv;charset=utf-8','otchet_isp.csv');
+  toast('⬇ Отчёт выгружен');
+}
+function exportJSON(){downloadBlob(JSON.stringify(DB,null,2),'application/json','backup_isp.json');toast('💾 Резервная копия сохранена')}
+function importJSON(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{
+    const d=JSON.parse(rd.result);
+    if(!d.students||!d.subjects)throw 0;
+    d.students.forEach(s=>{if(s.note===undefined)s.note=''});
+    DB=d;save();renderStudents();renderAttendance();renderGrades();renderReport();renderDash();toast('📂 Данные импортированы');
+  }catch(e){toast('⚠ Файл повреждён')}};
+  rd.readAsText(f);ev.target.value='';
+}
+function resetDemo(){
+  if(!confirm('Сбросить все данные и вернуть демо-набор?'))return;
+  DB=demoData();DB.students.forEach(s=>s.note='');
+  save();renderStudents();renderAttendance();renderGrades();renderReport();renderDash();toast('↺ Демо-данные восстановлены');
+}
+function downloadBlob(content,type,name){
+  const blob=new Blob([content],{type});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+// ================= RIPPLE =================
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.btn');if(!b)return;
+  const r=b.getBoundingClientRect(),s=document.createElement('span');
+  s.className='ripple';const d=Math.max(r.width,r.height);
+  s.style.width=s.style.height=d+'px';
+  s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';
+  b.appendChild(s);setTimeout(()=>s.remove(),600);
+});
+
+// ================= ANIMATED BACKGROUND =================
+const cv=document.getElementById('bg'),cx=cv.getContext('2d');
+let W,H,parts=[],running=true;
+const GLYPHS='01<>{}/;=#$%&*+-'.split('');
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+resize();addEventListener('resize',resize);
+function initParts(){
+  const n=Math.min(90,Math.floor(W*H/16000));parts=[];
+  for(let i=0;i<n;i++)parts.push({x:Math.random()*W,y:Math.random()*H,
+    vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,
+    r:Math.random()*1.8+.6,
+    ch:Math.random()<.18?GLYPHS[Math.floor(Math.random()*GLYPHS.length)]:null,
+    a:Math.random()*.5+.25});
+}
+initParts();
+function draw(){
+  if(!running){requestAnimationFrame(draw);return}
+  const light=document.body.dataset.theme==='light';
+  const pc=light?'37,99,235':'0,229,255', lc=light?'37,99,235':'59,130,246';
+  cx.clearRect(0,0,W,H);
+  for(const p of parts){
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+    if(p.ch){cx.font='12px Consolas,monospace';cx.fillStyle=`rgba(${pc},${p.a*.5})`;cx.fillText(p.ch,p.x,p.y);continue}
+    cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fillStyle=`rgba(${pc},${p.a})`;cx.fill();
+  }
+  for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
+    const a=parts[i],b=parts[j],dx=a.x-b.x,dy=a.y-b.y,d=dx*dx+dy*dy;
+    if(d<130*130){cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);
+      cx.strokeStyle=`rgba(${lc},${(1-Math.sqrt(d)/130)*.22})`;cx.lineWidth=.7;cx.stroke()}
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+document.addEventListener('visibilitychange',()=>{running=!document.hidden});
+
+renderStudents();renderAttendance();renderGrades();renderReport();renderDash();
+
+// ==================================================================
+// НОВЫЕ ФУНКЦИИ (v4) — добавленные без изменения существующего кода
+// ==================================================================
+// Backward-compat: ensure new DB fields exist
+if(!DB.schedule)DB.schedule={};
+if(!Array.isArray(DB.auditLog))DB.auditLog=[];
+
+// ---------- ЖУРНАЛ ИСТОРИИ (audit log) ----------
+function logAction(type,desc){
+  if(!Array.isArray(DB.auditLog))DB.auditLog=[];
+  DB.auditLog.unshift({ts:new Date().toISOString(),type,desc});
+  if(DB.auditLog.length>300)DB.auditLog.length=300;
+}
+function fmtTime(iso){
+  const d=new Date(iso),now=new Date();
+  const sameDay=d.toDateString()===now.toDateString();
+  const t=d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+  return sameDay?`Сегодня ${t}`:`${d.toLocaleDateString('ru')} ${t}`;
+}
+function renderAudit(){
+  if(!Array.isArray(DB.auditLog))DB.auditLog=[];
+  const el=document.getElementById('audit-list');
+  if(!DB.auditLog.length){el.innerHTML='<div class="empty">// журнал пуст — действия будут появляться здесь</div>';return;}
+  const colors={add:'b-green',del:'b-red',edit:'b-yellow',mark:'b-blue',grade:'b-violet',system:'b-blue'};
+  el.innerHTML=DB.auditLog.map((e,i)=>
+    `<div class="audit-row" style="animation-delay:${Math.min(i*25,250)}ms">
+      <div class="audit-time">${fmtTime(e.ts)}</div>
+      <div><span class="badge ${colors[e.type]||'b-blue'}">${e.type}</span></div>
+      <div class="audit-desc">${esc(e.desc)}</div>
+    </div>`).join('');
+}
+function clearAudit(){
+  if(!confirm('Очистить журнал истории?'))return;
+  DB.auditLog=[];save();renderAudit();updateNotifications();toast('🗑 Журнал очищен');
+}
+
+// ---------- РАСПИСАНИЕ ----------
+const DAYS=['Пн','Вт','Ср','Чт','Пт','Сб'];
+const SLOTS=['08:30','10:15','12:00','13:45','15:30','17:15'];
+function renderSchedule(){
+  if(!DB.schedule)DB.schedule={};
+  fillSelect('sched-group',groups(),'Все группы');
+  const g=document.getElementById('sched-group').value;
+  let html='<div class="sched-cell head">Время</div>';
+  DAYS.forEach(d=>html+=`<div class="sched-cell head">${d}</div>`);
+  SLOTS.forEach((slot,si)=>{
+    html+=`<div class="sched-cell time">${slot}</div>`;
+    DAYS.forEach((day,di)=>{
+      const key=`${di}_${si}`;
+      const lessons=(DB.schedule[key]||[]).filter(l=>!g||l.group===g);
+      const inner=lessons.map((l,idx)=>`<div class="sched-lesson" onclick="lessonClick(event,${di},${si},${idx})">
+        <div class="sl-subj">${esc(l.subject)}</div>
+        <div class="sl-meta">${esc(l.group)} · ${esc(l.room||'—')}${l.teacher?' · '+esc(l.teacher):''}</div>
+      </div>`).join('');
+      html+=`<div class="sched-cell"><button class="sched-add" onclick="addLesson(${di},${si})" title="Добавить">+</button>${inner}</div>`;
+    });
+  });
+  document.getElementById('sched-grid').innerHTML=html;
+}
+function lessonClick(e,di,si,idx){
+  if(e.shiftKey){delLesson(di,si,idx);return;}
+  editLesson(di,si,idx);
+}
+function addLesson(di,si){
+  const subj=prompt('Предмет:');if(subj===null)return;
+  const grp=prompt('Группа:');if(grp===null)return;
+  if(!subj.trim()||!grp.trim()){toast('⚠ Предмет и группа обязательны');return;}
+  const room=prompt('Аудитория (необязательно):')||'';
+  const teacher=prompt('Преподаватель (необязательно):')||'';
+  const key=`${di}_${si}`;
+  if(!DB.schedule[key])DB.schedule[key]=[];
+  DB.schedule[key].push({subject:subj.trim(),group:grp.trim(),room:room.trim(),teacher:teacher.trim()});
+  save();renderSchedule();
+  logAction('add',`Расписание: ${subj.trim()} (${grp.trim()}), ${DAYS[di]} ${SLOTS[si]}`);save();
+  updateNotifications();toast('✅ Занятие добавлено');
+}
+function editLesson(di,si,idx){
+  const key=`${di}_${si}`;
+  const l=DB.schedule[key]&&DB.schedule[key][idx];if(!l)return;
+  const subj=prompt('Предмет:',l.subject);if(subj===null)return;
+  const grp=prompt('Группа:',l.group);if(grp===null)return;
+  const room=prompt('Аудитория:',l.room||'')||'';
+  const teacher=prompt('Преподаватель:',l.teacher||'')||'';
+  Object.assign(l,{subject:subj.trim(),group:grp.trim(),room:room.trim(),teacher:teacher.trim()});
+  save();renderSchedule();
+  logAction('edit',`Расписание: изменено ${subj.trim()} (${grp.trim()}), ${DAYS[di]} ${SLOTS[si]}`);save();
+  toast('✅ Занятие обновлено');
+}
+function delLesson(di,si,idx){
+  const key=`${di}_${si}`;
+  const l=DB.schedule[key]&&DB.schedule[key][idx];if(!l)return;
+  if(!confirm(`Удалить занятие «${l.subject}» (${l.group})?`))return;
+  DB.schedule[key].splice(idx,1);
+  if(!DB.schedule[key].length)delete DB.schedule[key];
+  save();renderSchedule();
+  logAction('del',`Расписание: удалено ${l.subject} (${l.group})`);save();
+  toast('🗑 Занятие удалено');
+}
+function exportSchedule(){
+  const rows=[['День','Время','Предмет','Группа','Аудитория','Преподаватель']];
+  Object.entries(DB.schedule||{}).forEach(([key,lessons])=>{
+    const [di,si]=key.split('_').map(Number);
+    lessons.forEach(l=>rows.push([DAYS[di],SLOTS[si],l.subject,l.group,l.room||'',l.teacher||'']));
+  });
+  downloadBlob('\ufeff'+rows.map(r=>r.map(c=>`"${c}"`).join(';')).join('\n'),'text/csv;charset=utf-8','raspisanie.csv');
+  toast('⬇ Расписание выгружено');
+}
+
+// ---------- КАЛЕНДАРЬ ----------
+let calCursor=new Date();calCursor.setDate(1);
+function renderCalendar(){
+  const y=calCursor.getFullYear(),m=calCursor.getMonth();
+  document.getElementById('cal-title').textContent=calCursor.toLocaleDateString('ru',{month:'long',year:'numeric'});
+  const dows=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  document.getElementById('cal-dow').innerHTML=dows.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  const first=new Date(y,m,1);
+  const last=new Date(y,m+1,0);
+  const startDow=(first.getDay()+6)%7;
+  const days=last.getDate();
+  const todayISO=today();
+  let html='';
+  for(let i=0;i<startDow;i++)html+='<div class="cal-day empty"></div>';
+  for(let d=1;d<=days;d++){
+    const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const marks=DB.attendance[iso]||{};
+    const t=Object.keys(marks).length;
+    const p=Object.values(marks).filter(v=>v==='present').length;
+    const pct=t?Math.round(p/t*100):null;
+    const cls=['cal-day'];
+    if(iso===todayISO)cls.push('today');
+    let barColor='var(--line)';
+    if(pct!==null){if(pct>=80)barColor='var(--green)';else if(pct>=50)barColor='var(--yellow)';else barColor='var(--red)';}
+    html+=`<div class="${cls.join(' ')}" onclick="showCalDay('${iso}')">
+      <div class="cd-num">${d}</div>
+      <div class="cd-pct">${pct!==null?pct+'% · '+p+'/'+t:'—'}</div>
+      <div class="cd-bar" style="background:${barColor}"></div>
+    </div>`;
+  }
+  document.getElementById('cal-grid').innerHTML=html;
+}
+function calMove(delta){calCursor.setMonth(calCursor.getMonth()+delta);renderCalendar();}
+function calToday(){calCursor=new Date();calCursor.setDate(1);renderCalendar();showCalDay(today());}
+function showCalDay(iso){
+  const marks=DB.attendance[iso]||{};
+  const entries=Object.entries(marks).sort((a,b)=>{
+    const sa=DB.students.find(x=>x.id==a[0]),sb=DB.students.find(x=>x.id==b[0]);
+    return (sa&&sa.name||'').localeCompare(sb&&sb.name||'','ru');
+  });
+  if(!entries.length){document.getElementById('cal-details').innerHTML=`<div class="empty">// за ${iso} отметок нет</div>`;return;}
+  const present=entries.filter(([,s])=>s==='present').length;
+  const pct=entries.length?Math.round(present/entries.length*100):0;
+  const html=`<div style="margin-bottom:10px;font-family:var(--mono);color:#a8ecff">${iso} — ${entries.length} отметок · ${present} присут. (${pct}%)</div>`+
+    entries.map(([sid,st])=>{
+      const s=DB.students.find(x=>x.id==sid);
+      const sn=s?esc(s.name):`#${sid}`;
+      const meta=STATUSES[st]||{cls:'b-blue',name:st};
+      return `<div class="list-item"><span class="nm" onclick="openCard(${sid})">${sn}</span><span class="badge ${meta.cls}">${meta.name}</span></div>`;
+    }).join('');
+  document.getElementById('cal-details').innerHTML=html;
+}
+
+// ---------- УВЕДОМЛЕНИЯ (переписанная v5: position:fixed, поверх всего, read state) ----------
+function notifId(n){let h=0;for(let i=0;i<n.title.length;i++)h=(h*31+n.title.charCodeAt(i))>>>0;return 'n'+h;}
+function getNotifications(){
+  if(!Array.isArray(DB.readNotifs))DB.readNotifs=[];
+  const list=[];
+  // 1. Должники по пропускам
+  DB.students.forEach(s=>{
+    const ab=absences(s.id),ag=avgGrade(s.id);
+    if(ab>=3)list.push({color:'var(--red)',title:`${s.name} — ${ab} пропусков`,desc:'Низкая посещаемость',action:()=>openCard(s.id)});
+    if(ag!==null&&ag<3)list.push({color:'var(--red)',title:`${s.name} — ср. оценка ${ag}`,desc:'Низкая успеваемость',action:()=>openCard(s.id)});
+  });
+  // 2. Сегодняшние занятия по расписанию
+  const todayDow=(new Date().getDay()+6)%7;
+  if(todayDow<6){
+    Object.entries(DB.schedule||{}).forEach(([key,lessons])=>{
+      const [di,si]=key.split('_').map(Number);
+      if(di===todayDow)lessons.forEach(l=>list.push({color:'var(--cyan)',title:`Сегодня: ${l.subject} (${l.group})`,desc:`${SLOTS[si]} · ауд. ${l.room||'—'}${l.teacher?' · '+l.teacher:''}`,action:()=>goTab('schedule')}));
+    });
+  }
+  // 3. Посещаемость за сегодня не отмечена
+  const tISO=today();
+  if(!DB.attendance[tISO]||!Object.keys(DB.attendance[tISO]).length){
+    list.push({color:'var(--yellow)',title:'Посещаемость за сегодня не отмечена',desc:'Перейдите во вкладку «Посещаемость»',action:()=>goTab('attendance')});
+  }
+  // 4. Уведомления по практике
+  if(DB.internships&&DB.companies){
+    const now=new Date();const tStr=now.toISOString().slice(0,10);
+    DB.internships.forEach(ip=>{
+      const s=DB.students.find(x=>x.id===ip.studentId);
+      const c=DB.companies.find(x=>x.id===ip.companyId);
+      if(!s)return;
+      // начинается в ближайшие 3 дня
+      if(ip.startDate&&ip.status==='assigned'){
+        const dStart=new Date(ip.startDate);
+        const diff=Math.round((dStart-now)/(864e5));
+        if(diff>=0&&diff<=3){
+          list.push({color:'var(--sky)',title:`Практика начинается: ${s.name}`,desc:`${c?c.name:'—'} · через ${diff===0?'сегодня':diff+' дн.'}`,action:()=>goTab('practice')});
+        }
+      }
+      // идёт сейчас, но нет записей в дневнике
+      if(ip.status==='in_progress'){
+        const diary=ip.diary||[];
+        if(diary.length===0){
+          list.push({color:'var(--violet)',title:`Нет записей в дневнике: ${s.name}`,desc:`Практика идёт с ${ip.startDate}`,action:()=>openDiaryModal(ip.studentId)});
+        }
+      }
+      // завершена, но не сдан отчёт
+      if(ip.status==='completed'&&!ip.reportSubmitted){
+        list.push({color:'var(--yellow)',title:`Не сдан отчёт: ${s.name}`,desc:`Практика завершена ${ip.endDate||''}`,action:()=>goTab('practice')});
+      }
+    });
+  }
+  // 5. Последние действия из истории
+  (DB.auditLog||[]).slice(0,3).forEach(e=>list.push({color:'var(--sky)',title:e.desc,desc:fmtTime(e.ts),action:()=>goTab('history')}));
+  // помечаем read-статус
+  list.forEach(n=>{n.id=notifId(n);n.read=DB.readNotifs.includes(n.id);});
+  return list;
+}
+function updateNotifications(){
+  const n=getNotifications();
+  const unread=n.filter(x=>!x.read).length;
+  const badge=document.getElementById('notif-count');
+  if(!badge)return;
+  if(unread){badge.textContent=unread>99?'99+':unread;badge.style.display='flex';}
+  else{badge.style.display='none';badge.textContent='0';}
+}
+function toggleNotifications(e){
+  if(e)e.stopPropagation();
+  const panel=document.getElementById('notif-panel');
+  if(panel.classList.contains('open')){closeNotifications();return;}
+  renderNotifications();
+  panel.classList.add('open');
+  document.getElementById('notif-backdrop').classList.add('open');
+}
+function closeNotifications(){
+  document.getElementById('notif-panel').classList.remove('open');
+  document.getElementById('notif-backdrop').classList.remove('open');
+}
+function renderNotifications(){
+  const panel=document.getElementById('notif-panel');
+  const n=getNotifications();
+  const unread=n.filter(x=>!x.read).length;
+  let header=`<div class="nh"><b>🔔 Уведомления</b><div class="nh-actions">`;
+  if(unread>0)header+=`<button class="mini-btn" onclick="markAllRead()">Прочитать все (${unread})</button>`;
+  header+=`<button class="mini-btn close-btn" onclick="closeNotifications()" title="Закрыть">✕</button></div></div>`;
+  if(!n.length){
+    panel.innerHTML=header+`<div class="nempty"><div class="ne-icon">✓</div>Все спокойно — уведомлений нет</div>`;
+    return;
+  }
+  // непрочитанные сверху
+  n.sort((a,b)=>(a.read?1:0)-(b.read?1:0));
+  let items='';
+  n.forEach((item,i)=>{
+    items+=`<div class="ni ${item.read?'':'unread'}" data-i="${i}">
+      <span class="nb" style="background:${item.color};color:${item.color}"></span>
+      <div class="nbody">
+        <div class="nt">${esc(item.title)}</div>
+        <div class="nd">${esc(item.desc)}</div>
+      </div>
+      <button class="ndismiss" onclick="event.stopPropagation();dismissNotif('${item.id}')" title="Скрыть">✕</button>
+    </div>`;
+  });
+  const footer=`<div class="nfooter"><span>Всего: ${n.length} · непрочитанных: ${unread}</span><span>нажмите на уведомление чтобы перейти</span></div>`;
+  panel.innerHTML=header+`<div class="nlist">${items}</div>`+footer;
+  panel.querySelectorAll('.ni').forEach((el,i)=>{
+    el.onclick=()=>{
+      const item=n[+el.dataset.i];
+      if(!item.read){dismissNotif(item.id);return;}
+      closeNotifications();
+      try{item.action();}catch(err){}
+    };
+  });
+}
+function markAllRead(){
+  const n=getNotifications();
+  const ids=n.map(x=>x.id);
+  DB.readNotifs=[...new Set([...(DB.readNotifs||[]),...ids])];
+  if(DB.readNotifs.length>200)DB.readNotifs=DB.readNotifs.slice(-200);
+  save();updateNotifications();renderNotifications();
+  toast('✓ Все уведомления отмечены как прочитанные');
+}
+function dismissNotif(id){
+  if(!DB.readNotifs.includes(id)){DB.readNotifs.push(id);save();}
+  updateNotifications();renderNotifications();
+}
+
+// ---------- СЛУЧАЙНЫЙ ВЫЗОВ (колесо) ----------
+function randomCaller(){
+  fillSelect('rand-group',groups(),'Все группы');
+  document.getElementById('rand-overlay').classList.add('open');
+  document.getElementById('wheel-result').innerHTML='// нажмите «Крутить»';
+  document.getElementById('rand-card-btn').style.display='none';
+  drawWheel();
+}
+function closeRandCaller(){document.getElementById('rand-overlay').classList.remove('open');}
+function drawWheel(angle){
+  angle=angle||0;
+  const g=document.getElementById('rand-group').value;
+  const list=DB.students.filter(s=>!g||s.group===g);
+  const svg=document.getElementById('wheel-svg');
+  if(!list.length){svg.innerHTML='<text x="100" y="105" text-anchor="middle" fill="#6f83a8" font-size="11" font-family="monospace">// нет студентов</text>';window._randList=[];return;}
+  const n=Math.min(list.length,12);
+  const slice=360/n;
+  const colors=['#00e5ff','#3b82f6','#7c5cff','#00e676','#ffc400','#ff4d6d','#40c4ff','#a855f7','#10b981','#f59e0b','#ef4444','#06b6d4'];
+  let html='';
+  for(let i=0;i<n;i++){
+    const a1=i*slice-90+angle,a2=(i+1)*slice-90+angle;
+    const r=95,cx=100,cy=100;
+    const x1=cx+r*Math.cos(a1*Math.PI/180),y1=cy+r*Math.sin(a1*Math.PI/180);
+    const x2=cx+r*Math.cos(a2*Math.PI/180),y2=cy+r*Math.sin(a2*Math.PI/180);
+    const large=slice>180?1:0;
+    html+=`<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${large} 1 ${x2},${y2} Z" fill="${colors[i%colors.length]}" opacity="0.78" stroke="#060a13" stroke-width="1"/>`;
+    const ta=a1+slice/2;
+    const tx=cx+58*Math.cos(ta*Math.PI/180),ty=cy+58*Math.sin(ta*Math.PI/180);
+    const initials=list[i].name.split(' ').slice(0,2).map(w=>w[0]||'?').join('');
+    html+=`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" fill="#031018" font-size="10" font-family="monospace" font-weight="700">${initials}</text>`;
+  }
+  html+=`<circle cx="100" cy="100" r="14" fill="#060a13" stroke="#00e5ff" stroke-width="2"/>`;
+  html+=`<text x="100" y="105" text-anchor="middle" fill="#00e5ff" font-size="14" font-family="monospace" font-weight="700">?</text>`;
+  svg.innerHTML=html;
+  window._randList=list;
+  window._randSlice=slice;
+}
+function spinWheel(){
+  const list=window._randList;
+  if(!list||!list.length){toast('⚠ Нет студентов для вызова');return;}
+  const n=Math.min(list.length,12);
+  const targetIdx=Math.floor(Math.random()*n);
+  const slice=window._randSlice;
+  const targetAngle=-(targetIdx*slice+slice/2);
+  const extra=5*360;
+  const finalAngle=targetAngle-extra+(Math.random()-0.5)*slice*0.3;
+  const t0=performance.now(),dur=3500;
+  (function tick(t){
+    const k=Math.min(1,(t-t0)/dur);
+    const e=1-Math.pow(1-k,4);
+    drawWheel(finalAngle*e);
+    if(k<1)requestAnimationFrame(tick);
+    else{
+      const chosen=list[targetIdx];
+      window._lastRandomId=chosen.id;
+      document.getElementById('wheel-result').innerHTML=`Выбран:<b>${esc(chosen.name)}</b>`;
+      document.getElementById('rand-card-btn').style.display='inline-flex';
+      logAction('mark',`Случайный вызов: ${chosen.name}`);save();
+      toast(`🎯 Вызван: ${chosen.name}`);
+    }
+  })(t0);
+}
+
+// ---------- КОМАНДНАЯ ПАЛИТРА ----------
+const COMMANDS=[
+  {icon:'📊',title:'Перейти: Панель',hint:'G D',fn:()=>goTab('dash')},
+  {icon:'👥',title:'Перейти: Студенты',hint:'G S',fn:()=>goTab('students')},
+  {icon:'✅',title:'Перейти: Посещаемость',hint:'G A',fn:()=>goTab('attendance')},
+  {icon:'📝',title:'Перейти: Оценки',hint:'G G',fn:()=>goTab('grades')},
+  {icon:'📈',title:'Перейти: Отчёт',hint:'G R',fn:()=>goTab('report')},
+  {icon:'📅',title:'Перейти: Расписание',hint:'G H',fn:()=>goTab('schedule')},
+  {icon:'🗓️',title:'Перейти: Календарь',hint:'G C',fn:()=>goTab('calendar')},
+  {icon:'📜',title:'Перейти: История',hint:'G I',fn:()=>goTab('history')},
+  {icon:'🏭',title:'Перейти: Производственная практика',hint:'G P',fn:()=>goTab('practice')},
+  {icon:'➕',title:'Добавить студента',fn:()=>{goTab('students');setTimeout(()=>document.getElementById('inp-name').focus(),300);}},
+  {icon:'📋',title:'Массовый импорт студентов',fn:openBulkImport},
+  {icon:'🎲',title:'Случайный вызов',hint:'R',fn:randomCaller},
+  {icon:'🏢',title:'Добавить компанию (практика)',fn:()=>{goTab('practice');setTimeout(openCompanyModal,200);}},
+  {icon:'📝',title:'Назначить студента на практику',fn:()=>{goTab('practice');setTimeout(()=>openAssignModal(),200);}},
+  {icon:'🔍',title:'Поиск студента',hint:'/',fn:()=>{goTab('students');setTimeout(()=>document.getElementById('search').focus(),300);}},
+  {icon:'🎨',title:'Переключить тему',fn:toggleTheme},
+  {icon:'⬇',title:'Экспорт CSV (отчёт)',fn:()=>{goTab('report');setTimeout(exportCSV,300);}},
+  {icon:'💾',title:'Резервная копия JSON',fn:exportJSON},
+  {icon:'⌨️',title:'Горячие клавиши',hint:'?',fn:openShortcuts},
+];
+let cmdActiveIdx=0;
+function openCmdPalette(){
+  document.getElementById('cmd-overlay').classList.add('open');
+  const inp=document.getElementById('cmd-input');
+  inp.value='';cmdActiveIdx=0;
+  setTimeout(()=>inp.focus(),50);
+  renderCmdList();
+}
+function closeCmdPalette(){document.getElementById('cmd-overlay').classList.remove('open');}
+function renderCmdList(){
+  const q=document.getElementById('cmd-input').value.trim().toLowerCase();
+  const list=COMMANDS.filter(c=>!q||c.title.toLowerCase().includes(q));
+  const el=document.getElementById('cmd-list');
+  if(!list.length){el.innerHTML='<div class="empty">// команда не найдена</div>';window._cmdList=[];return;}
+  if(cmdActiveIdx>=list.length)cmdActiveIdx=0;
+  el.innerHTML=list.map((c,i)=>`<div class="cmd-item ${i===cmdActiveIdx?'active':''}" data-i="${i}">
+    <span class="ci-icon">${c.icon}</span>
+    <span class="ci-title">${esc(c.title)}</span>
+    ${c.hint?`<span class="ci-hint">${c.hint.split(' ').map(k=>`<span class="kbd">${k}</span>`).join('')}</span>`:''}
+  </div>`).join('');
+  el.querySelectorAll('.cmd-item').forEach(item=>{
+    item.onclick=()=>{const c=list[+item.dataset.i];closeCmdPalette();c.fn();};
+    item.onmouseenter=()=>{cmdActiveIdx=+item.dataset.i;el.querySelectorAll('.cmd-item').forEach(x=>x.classList.remove('active'));item.classList.add('active');};
+  });
+  window._cmdList=list;
+}
+function openShortcuts(){document.getElementById('shortcuts-overlay').classList.add('open');}
+function closeShortcuts(){document.getElementById('shortcuts-overlay').classList.remove('open');}
+function goTab(tab){const btn=document.querySelector(`.tab[data-tab="${tab}"]`);if(btn)btn.click();}
+
+// ---------- МАССОВЫЙ ИМПОРТ ----------
+function openBulkImport(){
+  document.getElementById('bulk-overlay').classList.add('open');
+  document.getElementById('bulk-text').value='';
+  setTimeout(()=>document.getElementById('bulk-text').focus(),50);
+  updateBulkPreview();
+}
+function closeBulkImport(){document.getElementById('bulk-overlay').classList.remove('open');}
+function updateBulkPreview(){
+  const lines=document.getElementById('bulk-text').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  document.getElementById('bulk-preview').textContent=lines.length?`// будет добавлено: ${lines.length}`:'';
+}
+function doBulkImport(){
+  const text=document.getElementById('bulk-text').value;
+  const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(!lines.length){toast('⚠ Введите данные');return;}
+  let added=0,skipped=0;
+  lines.forEach(line=>{
+    const parts=line.split(/[;,\t]/).map(p=>p.trim());
+    if(!parts[0]){skipped++;return;}
+    DB.students.push({id:nextId(),name:parts[0],group:parts[1]||'—',note:''});
+    added++;
+  });
+  save();closeBulkImport();
+  renderStudents();renderAttendance();renderGrades();renderDash();updateNotifications();
+  logAction('add',`Массовый импорт: добавлено ${added}${skipped?`, пропущено ${skipped}`:''}`);save();
+  toast(`✅ Импортировано: ${added}${skipped?`, пропущено: ${skipped}`:''}`);
+}
+
+// ---------- ДОСТИЖЕНИЯ ----------
+function getAchievements(id){
+  const ab=absences(id),ag=avgGrade(id);
+  let tp=0,tt=0;
+  for(const d of Object.values(DB.attendance))if(d[id]){tt++;if(d[id]==='present')tp++;}
+  const pct=tt?Math.round(tp/tt*100):0;
+  const s=DB.students.find(x=>x.id===id);
+  return [
+    {icon:'⭐',name:'Отличник',desc:'Ср. оценка ≥ 4.5',unlocked:ag!==null&&ag>=4.5},
+    {icon:'🎯',name:'Идеальное',desc:'0 пропусков',unlocked:ab===0&&tt>0},
+    {icon:'🔥',name:'Активист',desc:'Отмечен ≥ 10 раз',unlocked:tt>=10},
+    {icon:'📈',name:'Стабильный',desc:'Посещ. ≥ 80%',unlocked:pct>=80&&tt>=5},
+    {icon:'💎',name:'Безупречный',desc:'Ср. 5.0 и 100%',unlocked:ag===5&&pct===100&&tt>0},
+    {icon:'🎓',name:'Знаток',desc:'Ср. ≥ 4.0',unlocked:ag!==null&&ag>=4},
+    {icon:'⚡',name:'На стиле',desc:'Есть заметка',unlocked:!!(s&&s.note)},
+    {icon:'🌟',name:'Новичок',desc:'Недавно добавлен',unlocked:false},
+  ];
+}
+
+// ---------- РАСШИРЕНИЕ ПЕРЕКЛЮЧЕНИЯ ВКЛАДОК (для новых) ----------
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  const tab=b.dataset.tab;
+  ['schedule','calendar','history','practice'].forEach(t=>document.getElementById('tab-'+t).classList.add('hidden'));
+  if(tab==='schedule'){const s=document.getElementById('tab-schedule');s.classList.remove('hidden');s.classList.add('section-in');void s.offsetWidth;renderSchedule();}
+  if(tab==='calendar'){const s=document.getElementById('tab-calendar');s.classList.remove('hidden');s.classList.add('section-in');void s.offsetWidth;renderCalendar();}
+  if(tab==='history'){const s=document.getElementById('tab-history');s.classList.remove('hidden');s.classList.add('section-in');void s.offsetWidth;renderAudit();}
+  if(tab==='practice'){const s=document.getElementById('tab-practice');s.classList.remove('hidden');s.classList.add('section-in');void s.offsetWidth;renderPractice();}
+}));
+
+// ---------- ОБЁРТКИ СУЩЕСТВУЮЩИХ ФУНКЦИЙ (для логирования) ----------
+function patchLogged(name,type,beforeFn,afterFn){
+  const orig=window[name];
+  if(typeof orig!=='function')return;
+  window[name]=function(...args){
+    const before=beforeFn?beforeFn(args):null;
+    const result=orig.apply(this,args);
+    try{
+      const desc=afterFn?afterFn(before,args,result):null;
+      if(desc){logAction(type,desc);save();updateNotifications();}
+    }catch(e){}
+    return result;
+  };
+}
+patchLogged('addStudent','add',
+  ()=>({name:document.getElementById('inp-name').value.trim(),count:DB.students.length}),
+  (b)=>DB.students.length>b.count?`Добавлен студент: ${b.name}`:null);
+patchLogged('editStudent','edit',
+  (args)=>{const s=DB.students.find(x=>x.id===args[0]);return {oldName:s&&s.name||'',id:args[0]};},
+  (b)=>{const s=DB.students.find(x=>x.id===b.id);return s&&s.name!==b.oldName?`Изменён студент #${b.id}: ${b.oldName} → ${s.name}`:null;});
+patchLogged('delStudent','del',
+  (args)=>{const s=DB.students.find(x=>x.id===args[0]);return {name:s&&s.name||'#'+args[0]};},
+  (b)=>`Удалён студент: ${b.name}`);
+patchLogged('undoDelete','add',
+  ()=>({name:lastDeleted&&lastDeleted.student&&lastDeleted.student.name||''}),
+  (b)=>b.name?`Восстановлен студент: ${b.name}`:null);
+patchLogged('setStatus','mark',
+  (args)=>{const s=DB.students.find(x=>x.id===args[0]);return {name:s&&s.name||'#'+args[0],st:args[1]};},
+  (b)=>`${b.name}: ${STATUSES[b.st].name}`);
+patchLogged('markAll','mark',
+  (args)=>({st:args[0]}),
+  (b)=>`Все отмечены: ${STATUSES[b.st].name}`);
+patchLogged('clearDay','del',
+  ()=>({d:document.getElementById('att-date').value}),
+  (b)=>`День очищен: ${b.d}`);
+patchLogged('setGrade','grade',
+  (args)=>{const s=DB.students.find(x=>x.id===args[0]);return {name:s&&s.name||'#'+args[0],g:args[1],subj:document.getElementById('grade-subject')&&document.getElementById('grade-subject').value||''};},
+  (b)=>`${b.name} — ${b.subj}: ${b.g===null?'стерто':b.g}`);
+patchLogged('addSubject','add',
+  ()=>({v:document.getElementById('new-subject').value.trim()}),
+  (b)=>DB.subjects.includes(b.v)?`Добавлен предмет: ${b.v}`:null);
+patchLogged('delSubject','del',
+  ()=>({v:document.getElementById('grade-subject').value}),
+  (b)=>!DB.subjects.includes(b.v)?`Удалён предмет: ${b.v}`:null);
+
+// ==================================================================
+// ПРОИЗВОДСТВЕННАЯ ПРАКТИКА
+// ==================================================================
+const PRAC_STATUS={
+  not_assigned:{label:'Не распределён',cls:'s-not_assigned'},
+  assigned:{label:'Распределён',cls:'s-assigned'},
+  in_progress:{label:'На практике',cls:'s-in_progress'},
+  completed:{label:'Завершена',cls:'s-completed'},
+  report_submitted:{label:'Отчёт сдан',cls:'s-report_submitted'},
+};
+function seedPracticeData(){
+  if(!DB.companies||!DB.companies.length){
+    DB.companies=[
+      {id:'cmp_1',name:'ООО «Яндекс»',specialty:'Поиск и AI / Веб-разработка',positions:5,address:'Москва, ул. Льва Толстого, 16',phone:'+7 (495) 739-70-00',email:'hr@yandex-team.ru',supervisor:'Иванов И.И.',notes:'Требуется знание Python/JS, Git'},
+      {id:'cmp_2',name:'ООО «СКБ Контур»',specialty:'Электронный документооборот / SaaS',positions:4,address:'Екатеринбург, ул. Малышева, 28',phone:'+7 (343) 345-22-22',email:'job@kontur.ru',supervisor:'Петрова П.П.',notes:'Стажировка с возможностью трудоустройства'},
+      {id:'cmp_3',name:'ПАО «Сбербанк» — IT-подразделение',specialty:'Финтех / Java-разработка',positions:6,address:'Москва, Кутузовский пр-т, 32',phone:'+7 (495) 500-55-55',email:'it-hr@sberbank.ru',supervisor:'Сидоров С.С.',notes:'Высокие требования к алгоритмам'},
+      {id:'cmp_4',name:'ООО «1С»',specialty:'ERP-системы / 1С:Предприятие',positions:3,address:'Москва, ул. Селезнёвская, 21',phone:'+7 (495) 737-22-00',email:'job@1c.ru',supervisor:'Кузнецова К.К.',notes:'Подходит для студентов, изучающих БД и учётные системы'},
+      {id:'cmp_5',name:'АО «Лаборатория Касперского»',specialty:'Кибербезопасность',positions:3,address:'Москва, 1-й Волконский пер., 10',phone:'+7 (495) 797-37-00',email:'job@kaspersky.com',supervisor:'Морозов М.М.',notes:'Reverse engineering, malware-анализ'},
+      {id:'cmp_6',name:'ООО «Mail.ru Group» (VK)',specialty:'Веб-сервисы / мобильная разработка',positions:5,address:'Москва, Ленинградский пр-т, 39',phone:'+7 (495) 725-22-22',email:'hr@corp.mail.ru',supervisor:'Орлова О.О.',notes:'Команды ВКонтакте, Одноклассники'},
+      {id:'cmp_7',name:'ПАО «Ростелеком»',specialty:'Телеком / сетевые технологии',positions:4,address:'Москва, ул. 1-я Хуторская, 40',phone:'+7 (800) 100-08-00',email:'hr@rt.ru',supervisor:'Васильев В.В.',notes:'Администрирование сетей, DevOps'},
+      {id:'cmp_8',name:'ГК «Астра»',specialty:'Операционные системы / Linux',positions:2,address:'Москва, Пресненская наб., 12',phone:'+7 (495) 120-30-30',email:'job@astra-linux.ru',supervisor:'Никитин Н.Н.',notes:'Импортозамещение, Astra Linux'},
+      {id:'cmp_9',name:'ООО «Тинькофф»',specialty:'Финтех / мобильная разработка',positions:5,address:'Москва, ул. 2-я Хуторская, 38А',phone:'+7 (495) 645-59-29',email:'job@tinkoff.ru',supervisor:'Александрова А.А.',notes:'iOS/Android, Kotlin/Swift'},
+      {id:'cmp_10',name:'АО «ВИСТ Групп»',specialty:'Big Data / аналитика данных',positions:3,address:'Москва, Дербеневская наб., 7',phone:'+7 (495) 781-72-00',email:'hr@vistgroup.ru',supervisor:'Дмитриев Д.Д.',notes:'SQL, Python pandas, ETL-процессы'},
+      {id:'cmp_11',name:'ООО «Криптонит»',specialty:'Криптография / информационная безопасность',positions:2,address:'Москва, Пресненская наб., 10',phone:'+7 (495) 287-43-43',email:'job@kryptonit.ru',supervisor:'Егоров Е.Е.',notes:'Госзаказы, ГОСТ-шифрование'},
+      {id:'cmp_12',name:'ГБУ «Мосгоргеотрест»',specialty:'Геоинформационные системы (ГИС)',positions:3,address:'Москва, ул. Большая Почтовая, 38',phone:'+7 (495) 366-44-44',email:'hr@mggt.ru',supervisor:'Сергеева С.С.',notes:'Web-картография, PostGIS, QGIS'},
+    ];
+  }
+  // документы, требуемые для практики (шаблон)
+  if(!DB.requiredDocs||!DB.requiredDocs.length){
+    DB.requiredDocs=[
+      {id:'doc_1',name:'Договор о практике',required:true},
+      {id:'doc_2',name:'Приказ о направлении на практику',required:true},
+      {id:'doc_3',name:'Индивидуальное задание',required:true},
+      {id:'doc_4',name:'Дневник практики',required:true},
+      {id:'doc_5',name:'Отзыв-характеристика от компании',required:true},
+      {id:'doc_6',name:'Отчёт по практике',required:true},
+      {id:'doc_7',name:'Презентация для защиты',required:false},
+    ];
+  }
+  if(!DB.internships||!DB.internships.length){
+    const y=new Date().getFullYear();
+    const y2=y+1;
+    const helpDoc=function(arr,statusList){return arr.map(n=>({name:n,status:statusList.includes(n)?'submitted':'required'}));};
+    const missingDoc=function(arr){return arr.map(n=>({name:n,status:'missing'}));};
+    const optDoc=function(arr){return arr.map(n=>({name:n,status:'optional'}));};
+    const reqNames=['Договор о практике','Приказ о направлении на практику','Индивидуальное задание','Дневник практики','Отзыв-характеристика от компании','Отчёт по практике'];
+    const allNames=[...reqNames,'Презентация для защиты'];
+    DB.internships=[
+      {id:'int_1',studentId:1,companyId:'cmp_1',startDate:`${y2}-02-01`,endDate:`${y2}-03-31`,companySupervisor:'Иванов И.И.',collegeSupervisor:'Сидорова С.С.',status:'assigned',grade:null,reportSubmitted:false,task:'Разработка внутреннего веб-интерфейса на React',diary:[],notes:'',documents:reqNames.map(n=>({name:n,status:'submitted'})).concat([{name:'Презентация для защиты',status:'optional'}]),feedback:null},
+      {id:'int_2',studentId:2,companyId:'cmp_2',startDate:`${y}-11-01`,endDate:`${y2}-01-15`,companySupervisor:'Петрова П.П.',collegeSupervisor:'Сидорова С.С.',status:'in_progress',grade:null,reportSubmitted:false,task:'Тестирование модуля документооборота, написание автотестов',diary:[
+        {date:`${y}-11-02`,text:'Ознакомление с инфраструктурой компании. Получил доступ к GitLab, Jira. Изучил структуру проекта.'},
+        {date:`${y}-11-08`,text:'Начал писать автотесты для модуля авторизации. Использую pytest + Selenium.'},
+        {date:`${y}-11-15`,text:'Завершил 12 тест-кейсов. Code review с куратором — правки по стилю.'},
+        {date:`${y}-12-01`,text:'Интеграция тестов в CI/CD пайплайн. Запуск nightly-тестов.'}
+      ],notes:'',documents:[
+        {name:'Договор о практике',status:'submitted'},
+        {name:'Приказ о направлении на практику',status:'submitted'},
+        {name:'Индивидуальное задание',status:'submitted'},
+        {name:'Дневник практики',status:'submitted'},
+        {name:'Отзыв-характеристика от компании',status:'missing'},
+        {name:'Отчёт по практике',status:'required'},
+        {name:'Презентация для защиты',status:'optional'},
+      ],feedback:null},
+      {id:'int_3',studentId:3,companyId:'cmp_3',startDate:`${y}-09-01`,endDate:`${y}-11-30`,companySupervisor:'Сидоров С.С.',collegeSupervisor:'Кузнецова К.К.',status:'completed',grade:null,reportSubmitted:false,task:'Разработка REST API на Spring Boot для внутреннего сервиса',diary:[
+        {date:`${y}-09-02`,text:'Онбординг. Изучение стека: Java 17, Spring Boot, PostgreSQL.'},
+        {date:`${y}-10-01`,text:'Реализовал endpoints для CRUD операций над сущностью "Счёт".'},
+        {date:`${y}-11-15`,text:'Доработка валидации и unit-тесты. Сдача проекта.'}
+      ],notes:'Хороший уровень подготовки',documents:allNames.map(n=>({name:n,status:'submitted'})),feedback:null},
+      {id:'int_4',studentId:4,companyId:'cmp_5',startDate:`${y}-10-01`,endDate:`${y}-12-31`,companySupervisor:'Морозов М.М.',collegeSupervisor:'Кузнецова К.К.',status:'completed',grade:5,reportSubmitted:true,task:'Анализ образцов malware, изучение методов детектирования',diary:[
+        {date:`${y}-10-03`,text:'Изучение основ реверс-инжиниринга. IDA Pro, Ghidra.'},
+        {date:`${y}-11-10`,text:'Проанализировал 5 образцов троянов. Подготовил отчёт по сигнатурам.'}
+      ],notes:'Отличная работа',documents:allNames.map(n=>({name:n,status:'submitted'})),
+      feedback:{rating:5,date:`${y}-12-28`,author:'Морозов М.М., Лаборатория Касперского',text:'Студент проявил себя как ответственный и инициативный специалист. Глубокое понимание темы, отличные аналитические способности. Рекомендую к трудоустройству.'}},
+      {id:'int_5',studentId:5,companyId:'cmp_6',startDate:`${y2}-02-15`,endDate:`${y2}-04-30`,companySupervisor:'Орлова О.О.',collegeSupervisor:'Сидорова С.С.',status:'assigned',grade:null,reportSubmitted:false,task:'Разработка фич мобильного приложения VK',diary:[],notes:'',documents:[
+        {name:'Договор о практике',status:'submitted'},
+        {name:'Приказ о направлении на практику',status:'submitted'},
+        {name:'Индивидуальное задание',status:'missing'},
+        {name:'Дневник практики',status:'required'},
+        {name:'Отзыв-характеристика от компании',status:'required'},
+        {name:'Отчёт по практике',status:'required'},
+        {name:'Презентация для защиты',status:'optional'},
+      ],feedback:null},
+      // Новые назначения для расширенного списка студентов
+      {id:'int_6',studentId:6,companyId:'cmp_4',startDate:`${y2}-02-01`,endDate:`${y2}-03-31`,companySupervisor:'Кузнецова К.К.',collegeSupervisor:'Сидорова С.С.',status:'assigned',grade:null,reportSubmitted:false,task:'Разработка отчётного модуля в 1С:Предприятие 8',diary:[],notes:'',documents:reqNames.map(n=>({name:n,status:'submitted'})).concat([{name:'Презентация для защиты',status:'optional'}]),feedback:null},
+      {id:'int_7',studentId:7,companyId:'cmp_7',startDate:`${y}-11-15`,endDate:`${y2}-01-31`,companySupervisor:'Васильев В.В.',collegeSupervisor:'Кузнецова К.К.',status:'in_progress',grade:null,reportSubmitted:false,task:'Настройка CI/CD и мониторинга сетевой инфраструктуры',diary:[
+        {date:`${y}-11-16`,text:'Изучение инфраструктуры Ростелеком. Zabbix, Grafana, Ansible.'},
+        {date:`${y}-12-01`,text:'Настроил 3 новых playbooks для автоматического развёртывания.'}
+      ],notes:'',documents:[
+        {name:'Договор о практике',status:'submitted'},
+        {name:'Приказ о направлении на практику',status:'submitted'},
+        {name:'Индивидуальное задание',status:'submitted'},
+        {name:'Дневник практики',status:'submitted'},
+        {name:'Отзыв-характеристика от компании',status:'missing'},
+        {name:'Отчёт по практике',status:'required'},
+        {name:'Презентация для защиты',status:'optional'},
+      ],feedback:null},
+      {id:'int_8',studentId:8,companyId:'cmp_9',startDate:`${y}-09-15`,endDate:`${y}-12-15`,companySupervisor:'Александрова А.А.',collegeSupervisor:'Кузнецова К.К.',status:'completed',grade:4,reportSubmitted:true,task:'Разработка экранов мобильного банковского приложения',diary:[
+        {date:`${y}-09-16`,text:'Изучение Kotlin, архитектуры MVVM, Jetpack Compose.'},
+        {date:`${y}-10-20`,text:'Реализовал 3 экрана: профиль, история операций, переводы.'},
+        {date:`${y}-11-30`,text:'Доработка UI по дизайн-макетам, анимации переходов.'}
+      ],notes:'Хорошо справился',documents:allNames.map(n=>({name:n,status:'submitted'})),
+      feedback:{rating:4,date:`${y}-12-14`,author:'Александрова А.А., Тинькофф',text:'Студент показал уверенные навыки разработки на Kotlin. Есть потенциал к росту в области архитектуры мобильных приложений.'}},
+      {id:'int_9',studentId:9,companyId:'cmp_10',startDate:`${y2}-02-01`,endDate:`${y2}-04-15`,companySupervisor:'Дмитриев Д.Д.',collegeSupervisor:'Сидорова С.С.',status:'assigned',grade:null,reportSubmitted:false,task:'Анализ больших данных, построение OLAP-кубов',diary:[],notes:'',documents:[
+        {name:'Договор о практике',status:'submitted'},
+        {name:'Приказ о направлении на практику',status:'submitted'},
+        {name:'Индивидуальное задание',status:'missing'},
+        {name:'Дневник практики',status:'required'},
+        {name:'Отзыв-характеристика от компании',status:'required'},
+        {name:'Отчёт по практике',status:'required'},
+        {name:'Презентация для защиты',status:'optional'},
+      ],feedback:null},
+      {id:'int_10',studentId:10,companyId:'cmp_8',startDate:`${y}-10-15`,endDate:`${y}-12-31`,companySupervisor:'Никитин Н.Н.',collegeSupervisor:'Кузнецова К.К.',status:'in_progress',grade:null,reportSubmitted:false,task:'Тестирование совместимости приложений с Astra Linux',diary:[
+        {date:`${y}-10-16`,text:'Установка Astra Linux, изучение системы мандатного доступа.'},
+        {date:`${y}-11-05`,text:'Тестирование совместимости 8 приложений. Составил отчёт по результатам.'},
+        {date:`${y}-12-10`,text:'Подготовка скриптов для автоматизации тестирования.'}
+      ],notes:'',documents:[
+        {name:'Договор о практике',status:'submitted'},
+        {name:'Приказ о направлении на практику',status:'submitted'},
+        {name:'Индивидуальное задание',status:'submitted'},
+        {name:'Дневник практики',status:'submitted'},
+        {name:'Отзыв-характеристика от компании',status:'missing'},
+        {name:'Отчёт по практике',status:'required'},
+        {name:'Презентация для защиты',status:'optional'},
+      ],feedback:null},
+      {id:'int_11',studentId:13,companyId:'cmp_11',startDate:`${y}-09-01`,endDate:`${y}-11-15`,companySupervisor:'Егоров Е.Е.',collegeSupervisor:'Сидорова С.С.',status:'completed',grade:5,reportSubmitted:true,task:'Внедрение алгоритмов ГОСТ-шифрования в библиотеку',diary:[
+        {date:`${y}-09-02`,text:'Изучение стандартов ГОСТ 28147-89, ГОСТ Р 34.12-2015.'},
+        {date:`${y}-10-15`,text:'Реализация алгоритма Кузнечик на C++.'},
+        {date:`${y}-11-10`,text:'Тестирование производительности, оптимизация.'}
+      ],notes:'Отличное владение криптографией',documents:allNames.map(n=>({name:n,status:'submitted'})),
+      feedback:{rating:5,date:`${y}-11-14`,author:'Егоров Е.Е., Криптонит',text:'Превзошёл ожидания. Глубокое понимание криптографических алгоритмов, аккуратность в реализации. Будем рады видеть в команде.'}},
+      {id:'int_12',studentId:14,companyId:'cmp_12',startDate:`${y2}-02-01`,endDate:`${y2}-04-30`,companySupervisor:'Сергеева С.С.',collegeSupervisor:'Сидорова С.С.',status:'assigned',grade:null,reportSubmitted:false,task:'Разработка веб-картографического сервиса на базе PostGIS',diary:[],notes:'',documents:reqNames.map(n=>({name:n,status:'submitted'})).concat([{name:'Презентация для защиты',status:'optional'}]),feedback:null},
+    ];
+  }
+  if(!DB.internships)DB.internships=[];
+  if(!DB.companies)DB.companies=[];
+  if(!DB.deadlines||!DB.deadlines.length){
+    const y=new Date().getFullYear();const y2=y+1;
+    DB.deadlines=[
+      {id:'dl_1',date:`${y2}-01-25`,title:'Сдача индивидуальных заданий на практику',type:'assignment'},
+      {id:'dl_2',date:`${y2}-02-01`,title:'Начало производственной практики (основной поток)',type:'start'},
+      {id:'dl_3',date:`${y2}-03-15`,title:'Промежуточный контроль дневников практики',type:'mid'},
+      {id:'dl_4',date:`${y2}-04-05`,title:'Сдача отчётов по практике',type:'report'},
+      {id:'dl_5',date:`${y2}-04-20`,title:'Защита практики перед комиссией',type:'defense'},
+      {id:'dl_6',date:`${y}-12-25`,title:'Сдача дневников (текущая практика)',type:'mid'},
+    ];
+  }
+  if(!DB.deadlines)DB.deadlines=[];
+}
+function studentInternship(sid){return (DB.internships||[]).find(x=>x.studentId===sid);}
+function companyById(cid){return (DB.companies||[]).find(x=>x.id===cid);}
+function nextCmpId(){return 'cmp_'+(((DB.companies||[]).length?Math.max(...DB.companies.map(c=>+c.id.replace('cmp_','')||0)):0)+1);}
+function nextIntId(){return 'int_'+(((DB.internships||[]).length?Math.max(...DB.internships.map(i=>+i.id.replace('int_','')||0)):0)+1);}
+function calcPracticeProgress(ip){
+  if(!ip||!ip.startDate)return 0;
+  const start=new Date(ip.startDate).getTime();
+  const end=new Date(ip.endDate).getTime();
+  const now=Date.now();
+  if(now<=start)return 0;
+  if(now>=end)return 100;
+  return Math.round((now-start)/(end-start)*100);
+}
+
+function renderPractice(){
+  if(!DB.companies)seedPracticeData();
+  // статы
+  const total=DB.students.length;
+  const placed=(DB.internships||[]).filter(x=>x.status!=='not_assigned').length;
+  const free=total-placed;
+  const nCmp=DB.companies.length;
+  const active=(DB.internships||[]).filter(x=>x.status==='in_progress'||x.status==='assigned').length;
+  const submitted=(DB.internships||[]).filter(x=>x.reportSubmitted).length;
+  const stats=[
+    ['👥 Студентов',total,''],
+    ['✅ Распределено',placed,''],
+    ['⭕ Свободно',free,''],
+    ['🏢 Компаний',nCmp,''],
+    ['📋 Активных',active,''],
+    ['📄 Отчётов сдано',submitted,''],
+  ];
+  document.getElementById('prac-stats').innerHTML=stats.map(([l,v,s],i)=>
+    `<div class="stat" style="animation-delay:${i*50}ms"><div class="num" data-target="${v}" data-suffix="${s}">0</div><div class="lbl">${l}</div></div>`).join('');
+  document.querySelectorAll('#prac-stats .num').forEach(el=>animateNum(el,+el.dataset.target,el.dataset.suffix));
+  // фильтры
+  fillSelect('prac-f-group',groups(),'Все группы');
+  fillSelect('prac-f-company',(DB.companies||[]).map(c=>c.name),'Все компании');
+  // вид
+  const view=document.querySelector('#prac-view-toggle button.active')||{dataset:{view:'table'}};
+  if(view.dataset.view==='table')renderPracticeTable();
+  else if(view.dataset.view==='companies')renderPracticeCompanies();
+  else if(view.dataset.view==='diary')renderDiary();
+  else if(view.dataset.view==='documents')renderDocuments();
+  else if(view.dataset.view==='feedback')renderFeedback();
+  else if(view.dataset.view==='deadlines')renderDeadlines();
+}
+function getFilteredStudents(){
+  const g=document.getElementById('prac-f-group').value;
+  const q=(document.getElementById('prac-f-search').value||'').trim().toLowerCase();
+  return DB.students.filter(s=>(!g||s.group===g)&&(!q||s.name.toLowerCase().includes(q)));
+}
+function renderPracticeTable(){
+  const c=document.getElementById('prac-f-company').value;
+  const st=document.getElementById('prac-f-status').value;
+  const list=getFilteredStudents();
+  const rows=list.map(s=>{
+    const ip=studentInternship(s.id);
+    const status=ip?ip.status:'not_assigned';
+    if(st&&status!==st)return null;
+    const cmp=ip?companyById(ip.companyId):null;
+    if(c&&(!cmp||cmp.name!==c))return null;
+    const period=ip&&ip.startDate?`${ip.startDate} → ${ip.endDate||'?'}`:'—';
+    const sup=ip?(ip.companySupervisor||'—'):'—';
+    const grade=ip&&ip.grade?`<span class="badge ${ip.grade>=4?'b-green':ip.grade>=3?'b-yellow':'b-red'}">${ip.grade}</span>`:'—';
+    const stPill=`<span class="status-pill ${PRAC_STATUS[status].cls}">${PRAC_STATUS[status].label}</span>`;
+    // прогресс
+    let prog='—';
+    if(ip&&ip.startDate&&ip.endDate){
+      const pct=calcPracticeProgress(ip);
+      prog=`<div style="min-width:80px"><div class="progress-bar" style="margin-top:0"><div style="width:${pct}%"></div></div><div class="progress-info"><span>${pct}%</span></div></div>`;
+    }
+    let actions=`<button class="mini-btn" onclick="openAssignModal(${s.id})" title="${ip?'Редактировать':'Назначить'}">${ip?'✏️':'📝'}</button>`;
+    if(ip){actions+=` <button class="mini-btn" onclick="openDiaryModal(${s.id})" title="Дневник">📖</button> <button class="mini-btn" onclick="switchPracticeView('documents',${s.id})" title="Документы">📄</button> <button class="mini-btn danger" onclick="removeAssignment('${ip.id}')" title="Снять">🗑</button>`;}
+    return `<tr class="anim-row"><td><span class="pstudent" onclick="openCard(${s.id})">${esc(s.name)}</span></td>
+      <td><span class="badge b-blue">${esc(s.group)}</span></td>
+      <td>${cmp?esc(cmp.name):'<span style="color:var(--muted)">—</span>'}</td>
+      <td style="font-family:var(--mono);font-size:12px">${period}</td>
+      <td>${prog}</td>
+      <td>${stPill}</td>
+      <td style="font-size:12px">${esc(sup)}</td>
+      <td>${grade}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap">${actions}</div></td></tr>`;
+  }).filter(Boolean);
+  document.getElementById('prac-tbody').innerHTML=rows.map((r,i)=>r.replace('class="anim-row"','class="anim-row" style="animation-delay:'+i*35+'ms"')).join('');
+  document.getElementById('prac-empty').classList.toggle('hidden',rows.length>0);
+}
+function renderPracticeCompanies(){
+  const grid=document.getElementById('prac-companies');
+  const list=DB.companies||[];
+  if(!list.length){grid.innerHTML='<div class="empty">// добавьте первую компанию</div>';return;}
+  grid.innerHTML=list.map((c,i)=>{
+    const ips=(DB.internships||[]).filter(x=>x.companyId===c.id);
+    const students=ips.map(ip=>{const s=DB.students.find(x=>x.id===ip.studentId);return s?`<span class="badge b-blue" onclick="openCard(${s.id})" style="cursor:pointer">${esc(s.name.split(' ')[0])}</span>`:'';}).join('');
+    return `<div class="company-card" style="animation-delay:${i*60}ms">
+      <div class="cc-head">
+        <div>
+          <div class="cc-name">${esc(c.name)}</div>
+          <div class="cc-spec">${esc(c.specialty||'—')}</div>
+        </div>
+        <div class="cc-actions">
+          <button class="mini-btn" onclick="openCompanyModal('${c.id}')">✏️</button>
+          <button class="mini-btn danger" onclick="delCompany('${c.id}')">🗑</button>
+        </div>
+      </div>
+      <div class="cc-meta">
+        <div>📍 ${esc(c.address||'—')}</div>
+        <div>📞 ${esc(c.phone||'—')} · ✉️ ${esc(c.email||'—')}</div>
+        <div>👤 Куратор: ${esc(c.supervisor||'—')}</div>
+        ${c.notes?`<div style="color:var(--cyan);font-size:11px;margin-top:6px">// ${esc(c.notes)}</div>`:''}
+      </div>
+      ${students?`<div class="cc-students">Студенты: ${students}</div>`:''}
+      <div class="cc-footer">
+        <span class="cc-pos">Мест: <b>${ips.length}</b> / ${c.positions||'∞'}${c.positions&&ips.length>=c.positions?' · заполнено':''}</span>
+        <button class="mini-btn" onclick="openAssignModal(null,'${c.id}')">+ студент</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderDiary(){
+  const sel=document.getElementById('diary-student');
+  // список студентов с практикой
+  const studentsWithInternship=DB.students.filter(s=>studentInternship(s.id));
+  const cur=sel.value;
+  sel.innerHTML='<option value="">— выберите студента —</option>'+
+    studentsWithInternship.map(s=>`<option value="${s.id}">${esc(s.name)} · ${esc(s.group)}</option>`).join('');
+  if(cur&&studentsWithInternship.some(s=>String(s.id)===cur))sel.value=cur;
+  const content=document.getElementById('diary-content');
+  if(!sel.value){content.innerHTML='<div class="empty">// выберите студента для просмотра дневника практики</div>';return;}
+  const sid=+sel.value;
+  const ip=studentInternship(sid);
+  const s=DB.students.find(x=>x.id===sid);
+  const c=companyById(ip.companyId);
+  if(!ip){content.innerHTML='<div class="empty">// у студента нет практики</div>';return;}
+  // информация
+  let html=`<div class="row" style="margin-bottom:12px">
+    <span class="badge b-blue">📍 ${esc(c?c.name:'—')}</span>
+    <span class="badge b-violet">${esc(ip.startDate||'—')} → ${esc(ip.endDate||'—')}</span>
+    <span class="status-pill ${PRAC_STATUS[ip.status].cls}">${PRAC_STATUS[ip.status].label}</span>
+    ${ip.grade?`<span class="badge ${ip.grade>=4?'b-green':ip.grade>=3?'b-yellow':'b-red'}">Оценка: ${ip.grade}</span>`:''}
+  </div>`;
+  if(ip.task)html+=`<div style="margin-bottom:12px;padding:10px 12px;background:var(--card2);border-radius:8px;border:1px solid var(--line)"><div style="font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:4px">// задание на практику</div><div style="font-size:13px;line-height:1.5">${esc(ip.task)}</div></div>`;
+  // форма добавления
+  html+=`<div class="row" style="margin-bottom:10px;gap:8px">
+    <input id="diary-new-date" type="date" value="${today()}" style="width:160px">
+    <textarea id="diary-new-text" placeholder="Что сделано сегодня..." style="flex:1;min-height:42px"></textarea>
+    <button class="btn sm" onclick="addDiaryEntry(${sid})">＋ Запись</button>
+  </div>`;
+  // записи (timeline)
+  const diary=(ip.diary||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  if(!diary.length){
+    html+='<div class="empty">// записей в дневнике пока нет — добавьте первую</div>';
+  }else{
+    html+='<div class="timeline">';
+    diary.forEach((e,i)=>{
+      html+=`<div class="timeline-item" style="animation:fadeUp .35s ease both;animation-delay:${i*40}ms">
+        <div class="ti-time">📅 ${esc(e.date)}</div>
+        <div class="ti-text">${esc(e.text)}</div>
+        <button class="mini-btn danger" style="margin-top:6px" onclick="delDiaryEntry(${sid},${i})">🗑 Удалить</button>
+      </div>`;
+    });
+    html+='</div>';
+  }
+  content.innerHTML=html;
+}
+// ---------- ДОКУМЕНТЫ ----------
+function switchPracticeView(view,studentId){
+  document.querySelectorAll('#prac-view-toggle button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  ['table','companies','diary','documents','feedback','deadlines'].forEach(v=>{
+    document.getElementById('prac-view-'+v).classList.toggle('hidden',v!==view);
+  });
+  if(view==='table')renderPracticeTable();
+  else if(view==='companies')renderPracticeCompanies();
+  else if(view==='diary')renderDiary();
+  else if(view==='documents'){renderDocuments();if(studentId)setTimeout(()=>{const sel=document.getElementById('docs-student');if(sel){sel.value=studentId;renderDocuments();}},50);}
+  else if(view==='feedback')renderFeedback();
+  else if(view==='deadlines')renderDeadlines();
+}
+function renderDocuments(){
+  const sel=document.getElementById('docs-student');
+  const studentsWithInternship=DB.students.filter(s=>studentInternship(s.id));
+  const cur=sel.value;
+  sel.innerHTML='<option value="">— выберите студента —</option>'+
+    studentsWithInternship.map(s=>`<option value="${s.id}">${esc(s.name)} · ${esc(s.group)}</option>`).join('');
+  if(cur&&studentsWithInternship.some(s=>String(s.id)===cur))sel.value=cur;
+  const content=document.getElementById('docs-content');
+  if(!sel.value){content.innerHTML='<div class="empty">// выберите студента для просмотра документов практики</div>';return;}
+  const sid=+sel.value;
+  const ip=studentInternship(sid);
+  const s=DB.students.find(x=>x.id===sid);
+  const c=companyById(ip.companyId);
+  if(!ip){content.innerHTML='<div class="empty">// у студента нет практики</div>';return;}
+  const docs=ip.documents||[];
+  const total=docs.length;
+  const submitted=docs.filter(d=>d.status==='submitted').length;
+  const required=docs.filter(d=>d.status==='required').length;
+  const missing=docs.filter(d=>d.status==='missing').length;
+  let html=`<div class="row" style="margin-bottom:12px;flex-wrap:wrap">
+    <span class="badge b-blue">📍 ${esc(c?c.name:'—')}</span>
+    <span class="badge b-green">Сдано: ${submitted}/${total}</span>
+    ${required?`<span class="badge b-yellow">Требуется: ${required}</span>`:''}
+    ${missing?`<span class="badge b-red">Отсутствует: ${missing}</span>`:''}
+    <span class="status-pill ${PRAC_STATUS[ip.status].cls}">${PRAC_STATUS[ip.status].label}</span>
+  </div>`;
+  html+='<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h4 style="font-family:var(--mono);font-size:13px;color:var(--cyan);text-transform:uppercase;letter-spacing:1px;margin:0">// документы</h4>'+
+    '<button class="btn ghost sm" onclick="addDocToStudent('+sid+')">＋ Документ</button></div>';
+  html+='<div class="docs-list">';
+  docs.forEach((d,i)=>{
+    const icons={'submitted':'✓','required':'⏳','missing':'✗','optional':'◯'};
+    const labels={'submitted':'Сдан','required':'Требуется','missing':'Отсутствует','optional':'Опционально'};
+    html+=`<div class="doc-item">
+      <div class="doc-icon">${icons[d.status]||'○'}</div>
+      <div class="doc-info">
+        <div class="doc-name">${esc(d.name)}</div>
+        <div class="doc-meta">${labels[d.status]||d.status}</div>
+      </div>
+      <span class="doc-status ds-${d.status}">${labels[d.status]||d.status}</span>
+      <button class="mini-btn" onclick="toggleDocStatus(${sid},${i})" title="Сменить статус">↻</button>
+      <button class="mini-btn danger" onclick="delDocFromStudent(${sid},${i})" title="Удалить">🗑</button>
+    </div>`;
+  });
+  if(!docs.length)html+='<div class="empty">// документов нет</div>';
+  html+='</div>';
+  content.innerHTML=html;
+}
+function toggleDocStatus(sid,idx){
+  const ip=studentInternship(sid);if(!ip)return;
+  if(!ip.documents)ip.documents=[];
+  const d=ip.documents[idx];if(!d)return;
+  const cycle=['required','submitted','missing','optional'];
+  const i=cycle.indexOf(d.status);
+  d.status=cycle[(i+1)%cycle.length];
+  save();renderDocuments();updateNotifications();
+  toast('✓ Статус документа изменён');
+}
+function delDocFromStudent(sid,idx){
+  const ip=studentInternship(sid);if(!ip||!ip.documents)return;
+  if(!confirm('Удалить документ из списка?'))return;
+  ip.documents.splice(idx,1);
+  save();renderDocuments();
+  toast('🗑 Документ удалён');
+}
+function addDocToStudent(sid){
+  const name=prompt('Название документа:');
+  if(name===null||!name.trim())return;
+  const ip=studentInternship(sid);if(!ip)return;
+  if(!ip.documents)ip.documents=[];
+  ip.documents.push({name:name.trim(),status:'required'});
+  save();renderDocuments();updateNotifications();
+  toast('✅ Документ добавлен');
+}
+// ---------- ОТЗЫВЫ ----------
+function renderFeedback(){
+  const content=document.getElementById('feedback-content');
+  const withFeedback=(DB.internships||[]).filter(ip=>ip.feedback);
+  const withoutFeedback=(DB.internships||[]).filter(ip=>ip.status==='completed'&&!ip.feedback);
+  let html='';
+  if(withFeedback.length){
+    html+=`<h4 style="font-family:var(--mono);font-size:13px;color:var(--cyan);text-transform:uppercase;letter-spacing:1px;margin:0 0 10px">// отзывы компаний (${withFeedback.length})</h4>`;
+    withFeedback.forEach(ip=>{
+      const s=DB.students.find(x=>x.id===ip.studentId);
+      const c=companyById(ip.companyId);
+      const stars='★'.repeat(ip.feedback.rating)+'☆'.repeat(5-ip.feedback.rating);
+      html+=`<div class="feedback-card">
+        <div class="fc-head">
+          <span class="fc-title">📍 ${esc(c?c.name:'—')} · ${esc(s?s.name:'#'+ip.studentId)}</span>
+          <span class="fc-rating">${stars}</span>
+        </div>
+        <div class="fc-text">«${esc(ip.feedback.text)}»</div>
+        <div class="fc-author">— ${esc(ip.feedback.author||'')} · ${esc(ip.feedback.date||'')}</div>
+      </div>`;
+    });
+  }
+  if(withoutFeedback.length){
+    html+=`<h4 style="font-family:var(--mono);font-size:13px;color:var(--yellow);text-transform:uppercase;letter-spacing:1px;margin:18px 0 10px">// ждут отзыва (${withoutFeedback.length})</h4>`;
+    withoutFeedback.forEach(ip=>{
+      const s=DB.students.find(x=>x.id===ip.studentId);
+      const c=companyById(ip.companyId);
+      html+=`<div class="list-item"><span><span class="nm" onclick="openCard(${ip.studentId})">${esc(s?s.name:'#'+ip.studentId)}</span> · ${esc(c?c.name:'—')}</span>
+        <button class="mini-btn" onclick="addFeedback(${ip.studentId})">＋ Добавить отзыв</button></div>`;
+    });
+  }
+  if(!withFeedback.length&&!withoutFeedback.length){
+    html='<div class="empty">// нет завершённых практик</div>';
+  }
+  content.innerHTML=html;
+}
+function addFeedback(sid){
+  const ip=studentInternship(sid);if(!ip)return;
+  const s=DB.students.find(x=>x.id===sid);
+  const rating=+prompt('Оценка (1-5):','5');
+  if(!rating||rating<1||rating>5){toast('⚠ Введите оценку от 1 до 5');return;}
+  const author=prompt('Автор (ФИО, компания):',ip.companySupervisor||'');
+  if(author===null)return;
+  const text=prompt('Текст отзыва:',`Студент ${s?s.name:''} проявил себя как...`);
+  if(text===null)return;
+  ip.feedback={rating,author:author||'',text:text||'',date:today()};
+  if(ip.status==='completed'&&!ip.reportSubmitted)ip.status='report_submitted';
+  save();renderFeedback();renderPractice();updateNotifications();
+  logAction('add',`Отзыв компании для ${s?s.name:''}`);save();
+  toast('✅ Отзыв добавлен');
+}
+// ---------- ДЕДЛАЙНЫ ----------
+function renderDeadlines(){
+  const content=document.getElementById('deadlines-content');
+  const now=new Date();now.setHours(0,0,0,0);
+  const deadlines=(DB.deadlines||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  let html='<h4 style="font-family:var(--mono);font-size:13px;color:var(--cyan);text-transform:uppercase;letter-spacing:1px;margin:0 0 10px">// ближайшие сроки практики</h4>';
+  if(!deadlines.length){
+    content.innerHTML='<div class="empty">// дедлайны не заданы</div>';return;
+  }
+  // статы
+  const upcoming=deadlines.filter(d=>new Date(d.date)>=now);
+  const passed=deadlines.filter(d=>new Date(d.date)<now);
+  html+=`<div class="row" style="margin-bottom:14px;flex-wrap:wrap">
+    <span class="badge b-blue">Всего: ${deadlines.length}</span>
+    <span class="badge b-yellow">Предстоит: ${upcoming.length}</span>
+    <span class="badge b-green">Прошло: ${passed.length}</span>
+  </div>`;
+  deadlines.forEach((d,i)=>{
+    const dDate=new Date(d.date);
+    const diff=Math.round((dDate-now)/(864e5));
+    let cls='',daysLabel='';
+    if(diff<0){cls='';daysLabel='просрочен';}
+    else if(diff===0){cls='urgent';daysLabel='сегодня';}
+    else if(diff<=7){cls='urgent';daysLabel=diff+' дн.';}
+    else if(diff<=30){cls='soon';daysLabel=diff+' дн.';}
+    else{daysLabel=diff+' дн.';}
+    const typeLabels={assignment:'Задание',start:'Начало',mid:'Контроль',report:'Отчёт',defense:'Защита'};
+    html+=`<div class="deadline-card ${cls}" style="animation-delay:${i*40}ms">
+      <div class="dl-date">📅 ${esc(d.date)}</div>
+      <div class="dl-title">${esc(d.title)}<br><span style="color:var(--muted);font-size:11px;font-family:var(--mono)">тип: ${typeLabels[d.type]||d.type}</span></div>
+      <div class="dl-days">${daysLabel}</div>
+    </div>`;
+  });
+  html+='<div class="row" style="margin-top:14px"><button class="btn ghost sm" onclick="addDeadline()">＋ Дедлайн</button></div>';
+  content.innerHTML=html;
+}
+function addDeadline(){
+  const date=prompt('Дата (YYYY-MM-DD):',today());
+  if(!date)return;
+  const title=prompt('Название дедлайна:');
+  if(!title)return;
+  const type=prompt('Тип (assignment/start/mid/report/defense):','mid');
+  if(!DB.deadlines)DB.deadlines=[];
+  DB.deadlines.push({id:'dl_'+Date.now(),date,title,type:type||'mid'});
+  save();renderDeadlines();updateNotifications();
+  toast('✅ Дедлайн добавлен');
+}
+// ---------- MODALS ----------
+function openCompanyModal(id){
+  seedPracticeData();
+  const c=id?companyById(id):null;
+  document.getElementById('company-modal-title').textContent=c?'✏️ Редактировать компанию':'🏢 Добавить компанию';
+  document.getElementById('company-id').value=c?c.id:'';
+  document.getElementById('company-name').value=c?c.name:'';
+  document.getElementById('company-spec').value=c?c.specialty:'';
+  document.getElementById('company-positions').value=c?c.positions:3;
+  document.getElementById('company-address').value=c?c.address:'';
+  document.getElementById('company-phone').value=c?c.phone:'';
+  document.getElementById('company-email').value=c?c.email:'';
+  document.getElementById('company-supervisor').value=c?c.supervisor:'';
+  document.getElementById('company-notes').value=c?c.notes:'';
+  document.getElementById('company-overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('company-name').focus(),50);
+}
+function closeCompanyModal(){document.getElementById('company-overlay').classList.remove('open');}
+function saveCompany(){
+  const name=document.getElementById('company-name').value.trim();
+  if(!name){toast('⚠ Введите название компании');return;}
+  const id=document.getElementById('company-id').value;
+  const data={
+    name,
+    specialty:document.getElementById('company-spec').value.trim(),
+    positions:+document.getElementById('company-positions').value||0,
+    address:document.getElementById('company-address').value.trim(),
+    phone:document.getElementById('company-phone').value.trim(),
+    email:document.getElementById('company-email').value.trim(),
+    supervisor:document.getElementById('company-supervisor').value.trim(),
+    notes:document.getElementById('company-notes').value.trim(),
+  };
+  if(id){
+    const c=companyById(id);if(c)Object.assign(c,data);
+    logAction('edit',`Практика: изменена компания «${name}»`);
+  }else{
+    const c={id:nextCmpId(),...data};
+    DB.companies.push(c);
+    logAction('add',`Практика: добавлена компания «${name}»`);
+  }
+  save();closeCompanyModal();renderPractice();updateNotifications();
+  toast(id?'✅ Компания обновлена':'✅ Компания добавлена');
+}
+function delCompany(id){
+  const c=companyById(id);if(!c)return;
+  const cnt=(DB.internships||[]).filter(x=>x.companyId===id).length;
+  if(!confirm(`Удалить компанию «${c.name}»?${cnt?`\n\nВнимание: на неё назначено студентов: ${cnt}. Их распределение будет снято.`:''}`))return;
+  DB.companies=DB.companies.filter(x=>x.id!==id);
+  DB.internships=(DB.internships||[]).filter(x=>x.companyId!==id);
+  save();renderPractice();updateNotifications();
+  logAction('del',`Практика: удалена компания «${c.name}»`);save();
+  toast('🗑 Компания удалена');
+}
+function openAssignModal(studentId,companyId){
+  seedPracticeData();
+  // заполняем списки
+  const sSel=document.getElementById('assign-student');
+  sSel.innerHTML=DB.students.map(s=>`<option value="${s.id}">${esc(s.name)} · ${esc(s.group)}</option>`).join('');
+  const cSel=document.getElementById('assign-company');
+  cSel.innerHTML=DB.companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  // данные существующего назначения
+  let ip=null;
+  if(studentId){ip=studentInternship(studentId);}
+  document.getElementById('assign-id').value=ip?ip.id:'';
+  if(studentId)sSel.value=studentId;
+  else if(sSel.options.length)sSel.selectedIndex=0;
+  if(companyId)cSel.value=companyId;
+  else if(ip)cSel.value=ip.companyId;
+  // дефолтные даты
+  const y=new Date().getFullYear();
+  const y2=y+1;
+  document.getElementById('assign-start').value=ip&&ip.startDate?ip.startDate:`${y2}-02-01`;
+  document.getElementById('assign-end').value=ip&&ip.endDate?ip.endDate:`${y2}-03-31`;
+  document.getElementById('assign-csupervisor').value=ip&&ip.companySupervisor?ip.companySupervisor:(companyId?companyById(companyId).supervisor||'':'');
+  document.getElementById('assign-collsupervisor').value=ip&&ip.collegeSupervisor?ip.collegeSupervisor:'Сидорова С.С.';
+  document.getElementById('assign-status').value=ip?ip.status:'assigned';
+  document.getElementById('assign-grade').value=ip&&ip.grade?ip.grade:'';
+  document.getElementById('assign-task').value=ip&&ip.task?ip.task:'';
+  document.getElementById('assign-overlay').classList.add('open');
+}
+function closeAssignModal(){document.getElementById('assign-overlay').classList.remove('open');}
+function saveAssignment(){
+  const sid=+document.getElementById('assign-student').value;
+  const cid=document.getElementById('assign-company').value;
+  if(!sid||!cid){toast('⚠ Выберите студента и компанию');return;}
+  const start=document.getElementById('assign-start').value;
+  const end=document.getElementById('assign-end').value;
+  if(start&&end&&start>end){toast('⚠ Дата окончания раньше начала');return;}
+  const id=document.getElementById('assign-id').value;
+  const data={
+    studentId:sid,companyId:cid,
+    startDate:start,endDate:end,
+    companySupervisor:document.getElementById('assign-csupervisor').value.trim(),
+    collegeSupervisor:document.getElementById('assign-collsupervisor').value.trim(),
+    status:document.getElementById('assign-status').value,
+    grade:document.getElementById('assign-grade').value?+document.getElementById('assign-grade').value:null,
+    task:document.getElementById('assign-task').value.trim(),
+  };
+  const s=DB.students.find(x=>x.id===sid);
+  const c=companyById(cid);
+  if(id){
+    const ip=DB.internships.find(x=>x.id===id);
+    if(ip)Object.assign(ip,data);
+    logAction('edit',`Практика: изменено назначение ${s?s.name:'#'+sid} → ${c?c.name:'—'}`);
+  }else{
+    // если у студента уже есть назначение — перезаписываем
+    const existing=DB.internships.find(x=>x.studentId===sid);
+    if(existing){Object.assign(existing,data);logAction('edit',`Практика: переназначен ${s?s.name:'#'+sid} → ${c?c.name:'—'}`);}
+    else{DB.internships.push({id:nextIntId(),diary:[],reportSubmitted:false,notes:'',...data});logAction('add',`Практика: ${s?s.name:'#'+sid} → ${c?c.name:'—'}`);}
+  }
+  save();closeAssignModal();renderPractice();renderDash();updateNotifications();
+  toast(id?'✅ Назначение обновлено':'✅ Студент назначен');
+}
+function removeAssignment(internshipId){
+  const ip=DB.internships.find(x=>x.id===internshipId);
+  if(!ip)return;
+  const s=DB.students.find(x=>x.id===ip.studentId);
+  if(!confirm(`Снять назначение с практики для «${s?s.name:'#'+ip.studentId}»?`))return;
+  DB.internships=DB.internships.filter(x=>x.id!==internshipId);
+  save();renderPractice();renderDash();updateNotifications();
+  logAction('del',`Практика: снято назначение ${s?s.name:'#'+ip.studentId}`);save();
+  toast('🗑 Назначение снято');
+}
+function openDiaryModal(studentId){
+  // переключаемся на вкладку практики и выбираем студента в дневнике
+  goTab('practice');
+  switchPracticeView('diary',studentId);
+  setTimeout(()=>{document.getElementById('diary-student').value=studentId;renderDiary();},100);
+}
+function closeDiaryModal(){document.getElementById('diary-overlay').classList.remove('open');}
+function addDiaryEntry(studentId){
+  const ip=studentInternship(studentId);
+  if(!ip){toast('⚠ У студента нет практики');return;}
+  const date=document.getElementById('diary-new-date').value;
+  const text=document.getElementById('diary-new-text').value.trim();
+  if(!date){toast('⚠ Выберите дату');return;}
+  if(!text){toast('⚠ Введите текст записи');return;}
+  if(!ip.diary)ip.diary=[];
+  ip.diary.push({date,text});
+  // если статус "распределён" и идёт период — переключаем на "на практике"
+  const now=today();
+  if(ip.status==='assigned'&&date>=ip.startDate&&(!ip.endDate||date<=ip.endDate))ip.status='in_progress';
+  save();renderDiary();renderPractice();updateNotifications();
+  logAction('add',`Дневник практики: запись ${date} (${DB.students.find(x=>x.id===studentId)?.name||''})`);save();
+  toast('✅ Запись добавлена');
+}
+function delDiaryEntry(studentId,idx){
+  const ip=studentInternship(studentId);if(!ip||!ip.diary)return;
+  // idx относится к отсортированному списку (desc), поэтому мапим
+  const sorted=ip.diary.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const entry=sorted[idx];if(!entry)return;
+  if(!confirm('Удалить запись из дневника?'))return;
+  ip.diary=ip.diary.filter(e=>!(e.date===entry.date&&e.text===entry.text));
+  save();renderDiary();updateNotifications();
+  toast('🗑 Запись удалена');
+}
+function exportPracticeCSV(){
+  const rows=[['ФИО','Группа','Компания','Специализация','Дата начала','Дата окончания','Статус','Куратор (компания)','Куратор (колледж)','Оценка','Отчёт сдан','Задание']];
+  DB.students.forEach(s=>{
+    const ip=studentInternship(s.id);
+    const c=ip?companyById(ip.companyId):null;
+    rows.push([
+      s.name,s.group,c?c.name:'—',c?c.specialty||'':'—',
+      ip?ip.startDate||'':'—',ip?ip.endDate||'':'—',
+      ip?PRAC_STATUS[ip.status].label:'Не распределён',
+      ip?ip.companySupervisor||'':'—',ip?ip.collegeSupervisor||'':'—',
+      ip&&ip.grade?ip.grade:'',ip&&ip.reportSubmitted?'Да':'Нет',
+      ip?ip.task||'':''
+    ]);
+  });
+  downloadBlob('\ufeff'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n'),'text/csv;charset=utf-8','praktika.csv');
+  toast('⬇ Отчёт по практике выгружен');
+}
+// view toggle
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#prac-view-toggle button');
+  if(!b)return;
+  document.querySelectorAll('#prac-view-toggle button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  ['table','companies','diary','documents','feedback','deadlines'].forEach(v=>{
+    document.getElementById('prac-view-'+v).classList.toggle('hidden',b.dataset.view!==v);
+  });
+  if(b.dataset.view==='table')renderPracticeTable();
+  else if(b.dataset.view==='companies')renderPracticeCompanies();
+  else if(b.dataset.view==='diary')renderDiary();
+  else if(b.dataset.view==='documents')renderDocuments();
+  else if(b.dataset.view==='feedback')renderFeedback();
+  else if(b.dataset.view==='deadlines')renderDeadlines();
+});
+
+// ---------- ГОРЯЧИЕ КЛАВИШИ ----------
+let gPressed=false,gTimer=null;
+document.addEventListener('keydown',e=>{
+  const tag=((e.target&&e.target.tagName)||'').toLowerCase();
+  const inField=tag==='input'||tag==='textarea'||tag==='select'||(e.target&&e.target.isContentEditable);
+  if(e.key==='Escape'){
+    closeCmdPalette();closeShortcuts();closeBulkImport();closeRandCaller();
+    const dd=document.getElementById('notif-dropdown');if(dd)dd.classList.remove('open');
+    return;
+  }
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCmdPalette();return;}
+  if(document.getElementById('cmd-overlay').classList.contains('open')){
+    const list=window._cmdList||[];
+    if(e.key==='ArrowDown'){e.preventDefault();cmdActiveIdx=(cmdActiveIdx+1)%list.length;renderCmdList();var a=document.querySelector('#cmd-list .cmd-item.active');if(a)a.scrollIntoView({block:'nearest'});return;}
+    if(e.key==='ArrowUp'){e.preventDefault();cmdActiveIdx=(cmdActiveIdx-1+list.length)%list.length;renderCmdList();var a=document.querySelector('#cmd-list .cmd-item.active');if(a)a.scrollIntoView({block:'nearest'});return;}
+    if(e.key==='Enter'){e.preventDefault();if(list[cmdActiveIdx]){closeCmdPalette();list[cmdActiveIdx].fn();}return;}
+  }
+  if(inField)return;
+  if(e.key==='?'){e.preventDefault();openShortcuts();return;}
+  if(e.key==='/'){e.preventDefault();goTab('students');setTimeout(()=>document.getElementById('search').focus(),300);return;}
+  if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();randomCaller();return;}
+  if(e.key.toLowerCase()==='g'&&!gPressed){gPressed=true;clearTimeout(gTimer);gTimer=setTimeout(()=>gPressed=false,800);return;}
+  if(gPressed){
+    gPressed=false;clearTimeout(gTimer);
+    const map={d:'dash',s:'students',a:'attendance',g:'grades',r:'report',h:'schedule',c:'calendar',i:'history',p:'practice'};
+    const t=map[e.key.toLowerCase()];
+    if(t){e.preventDefault();goTab(t);}
+    return;
+  }
+});
+
+// ---------- Инициализация уведомлений + практики ----------
+seedPracticeData();
+updateNotifications();
+</script>
+</body>
+</html>
